@@ -190,6 +190,8 @@ Build the feature, following the Technical Design and existing codebase patterns
 
 Also list any criterion an earlier closed phase of this PRD built, or one the conflict check surfaced, whose behavior a path this session adds will reach, such as a new screen showing work an earlier gate governs, or a new return path around an earlier guard. That path must keep the criterion true. This is the causation rule below, not new scope: name that criterion before any off-path edit it needs, route the new path through the earlier guard, extending shared code only as far as the new path needs, and never rework the earlier criterion's own behavior. Derive the list again if it leaves context. It is not shown in the chat, not written into the phase doc, and it is not included in the briefs for Phases 6 and 7, including deliverable-review's context summary, so its misses aren't copied into their reading.
 
+**When the PRD has a Design to Build section and this session builds or changes a part on its design list,** open that part's mockup states, rendered where they are code (`deliverable-review`, "Look at Visual Deliverables"), and look at them before writing its code. Build the part to them as that section scopes it (`prd-writing-standards`, "Mockups Show What the Criteria Require"); a difference the Technical Design reopened stands.
+
 **Core principles:**
 
 - **Follow the Technical Design.** Architecture choices, data flows, and integration points are decided — implement them as specified. If you discover the design is wrong, see "Doc Divergence" below.

@@ -246,6 +246,13 @@ the ones it leans on:
 - **Internal consistency.** Designs contradict themselves — one section says the new
   repo owns a resource, the rollout plan assigns it to another. Cross-check the
   decisions against the interfaces, integration points and repos touched.
+- **Design to Build.** When the PRD has that section (`prd-writing-standards`,
+  "Mockups Show What the Criteria Require"), open the mockup state for each part on
+  its design list beside the screen as built now. An existing screen part on that
+  list, or inside a part on it, that the design leaves as it stands where the mockup
+  arranges it differently is a gap, unless the design reopened it. So is a change
+  that reaches a screen the section doesn't name
+  (`technical-design-writing-standards`, "Existing code: Preserve or Salvage").
 - **Sibling documents.** Grep `docs/prds/` and `docs/changes/` for older PRDs or
   designs covering the same feature. A predecessor the current design changes is
   not rewritten: the new design's decision and the PRD's criteria carry

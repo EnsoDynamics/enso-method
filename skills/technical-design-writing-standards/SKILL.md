@@ -37,6 +37,8 @@ Most designs change a system that already exists. Before writing, know how to tr
 - **Preserve:** the code is in production, or other work relies on it. Its behavior is a constraint the design keeps.
 - **Salvage:** the code is unreleased, or left over from earlier work being restarted. Reuse what fits the PRD; anything else gets one line saying it is switched off or left alone, and the design never works around it.
 
+**When the PRD has a Design to Build section** (`prd-writing-standards`, "Mockups Show What the Criteria Require"), the posture covers what existing code does, not how a part on that section's design list looks. An existing screen part that is one, or sits inside one, is changed to match the mockup on each screen the section names and on no other. Where a screen the section doesn't name uses the same part, the part keeps its look there, and the design declares that reading as one business assumption naming those parts and screens (`assumptions-document-writing`), so the stakeholders can say whether those screens were meant too. Its line under Existing Code says which. Where matching costs more than it is worth, the designed part is a stakeholder's decision, reopened as "Price Each Criterion" reopens one; ease of reuse is never the reason.
+
 A system can be mixed; say which parts are which. `autonomous-design-refinement` uses the same two terms.
 
 ### Steps
