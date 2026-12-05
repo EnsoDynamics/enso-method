@@ -135,7 +135,9 @@ workers, xUnit and NUnit parallelization, Go's per-package test parallelism.
 
 If a project will have a real suite, build or proof — even before it has one — put the
 caching, and the parallel default once the checklist above passes, in the repo's
-configuration on day one. Where the runner's configuration lives and how it is laid out
+configuration on day one. Put the runner's report of its slowest tests there too (pytest's
+`--durations`, the slow-test threshold in Vitest and Jest), so every run prints what each
+slow test costs and no session has to go looking. Where the runner's configuration lives and how it is laid out
 belongs to the project's house engineering standards. A step that lives
 in memory as "remember to pass the flag" is not set up; a step that runs every time from
 config is. Guard the properties that decay silently — a dropped parallel default, a

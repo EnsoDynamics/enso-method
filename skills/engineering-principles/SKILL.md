@@ -141,6 +141,15 @@ criteria; one high-risk criterion may need tests at several levels. Trivial acce
 framework wiring covered upstream need no ceremonial tests. Before adding a test, be able
 to name the failure it would catch and why no existing test already catches it.
 
+A test is written once and run hundreds of times: in every full run before a commit, by
+every later session and in CI, for the life of the codebase, with a person waiting on each
+run. So weigh what a test will cost to run before writing it, and when two tests would
+prove the same thing, write the cheaper one. Add a case or an assertion to a test that
+already builds the state before writing a new test with setup of its own. Prove a boundary
+once, at the boundary, and the other inputs, edge cases and error cases of the logic
+behind it at the lowest level that reaches them. Cheaper never means weaker evidence: a
+mock at the boundary a criterion is about is no test of it.
+
 ### A failing test is information — never hack it green
 
 A failing test means the code is wrong, the test is wrong, or the understanding of the
@@ -165,7 +174,9 @@ exist.
 ### Which tests to run
 
 While iterating, run only the tests that cover the code you are changing. The full suite
-is the gate before commit.
+is the gate before commit. Start that run with the longest time limit the tool allows, in
+the background where the tool has one, with its output sent to a file: a run cut off
+before its summary proves nothing, and the whole run is paid for again.
 
 When the full run fails, the next run is the failed tests, not the suite. Run them alone,
 by file or by name, and read the runner's first lines to see that the filter took: a
@@ -187,8 +198,7 @@ fixing it when a test this session wrote or changed left that state. Then:
 Tests, builds and CI are run again by every later session, and the person waiting pays for
 every run. An agent does not feel that time, so read it from what the runner prints. When
 you add or change a test, a build step or a CI job, run it alone, read how long it took,
-and make it cheaper when it is slower than most tests around it without a reason you can
-name. When you set up a suite or a pipeline, set it up to stay fast.
+and make it cheaper when it takes seconds without a reason you can name. When you set up a suite or a pipeline, set it up to stay fast.
 `wall-clock-awareness` has both.
 
 ---

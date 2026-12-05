@@ -18,6 +18,8 @@ action the session takes or a duration a tool prints:
 - **Adding or changing a test, a fixture, a build step, a CI job or a proof script, or
   running the same dry run or test-environment run again while building.** Follow "What a
   new test or step costs" below.
+- **About to start a full suite, build or pipeline run.** Follow "Start the full run so it
+  cannot be cut off" below.
 - **A full suite, build or pipeline run finishes.** Follow "Report what the full run took"
   below.
 - **About to wait on CI, a deployment or a remote job.** Follow "Waiting on something
@@ -31,13 +33,23 @@ action the session takes or a duration a tool prints:
 ## What a new test or step costs
 
 Whatever a session adds to the loop is run again long after the session ends: a test in
-every full-suite run and every CI run, a CI job on every push. Before moving on from one:
+every full-suite run and every CI run, hundreds of times over the life of the codebase, a
+CI job on every push. So weigh what a test will cost to run before writing it, and when
+two tests would prove the same thing, write the cheaper one:
 
-1. **Run it alone and read its duration** from the runner's output.
-2. **Compare it with its neighbours.** Run the file or folder it sits in and read the
-   per-test durations; no full-suite run is needed. A new one slower than most tests
-   around it needs a reason you can name: the boundary it proves cannot be reached more
-   cheaply.
+- **Add to a test that already builds the state.** One more case or assertion there costs
+  almost nothing; a new test with setup of its own pays for that setup on every run.
+- **Prove a boundary once, at the boundary,** and the other inputs, edge cases and error
+  cases of the logic behind it at the lowest level that reaches them.
+
+Cheaper never means weaker evidence: a mock at the boundary a criterion is about is no
+test of it. Then, before moving on from one:
+
+1. **Run it alone and read its duration** from the runner's output. No full-suite run is
+   needed.
+2. **A test that takes seconds needs a reason you can name:** the boundary it proves
+   cannot be reached more cheaply. Being no slower than the tests around it is not a
+   reason. In a slow suite every new test passes that comparison.
 3. **Otherwise make it cheaper, without weakening what it proves.** Setup and teardown
    are the usual cost: build expensive setup once, share it across the tests that only
    read it, and tear it down once. Where each test changes that state, build it once and
@@ -49,12 +61,24 @@ The same holds for what the session itself runs repeatedly while building, such 
 run or a run against a test environment: read how long one run takes, iterate on the
 smallest input that shows the result, and run the whole thing once at the end.
 
+## Start the full run so it cannot be cut off
+
+A session cannot tell whether a suite takes five minutes or ninety, and a tool stops a
+command at its time limit. Start a full suite, build or pipeline run with the longest
+limit the tool allows, in the background where the tool has one, and send its output to a
+file that can be read while it runs. A limit set too long costs nothing. A run cut off
+before its summary proves nothing, and the whole run is paid for again.
+
 ## Report what the full run took
 
 When the full suite, build or pipeline finishes at the commit gate, read its wall time
-from the runner's summary and give it beside the command in the wrap-up: "full suite green
-(`pytest`, 14 min)". The person then sees what the loop costs in every session, and growth
-shows long before it hurts.
+from the runner's summary and give it beside the command in the wrap-up. With it, give
+what this session's new tests add to every later run, how many and their time run alone,
+and name any one that takes more than about ten seconds with the reason it cannot be
+cheaper: "full suite green (`pytest`, 14 min); this work adds 9 tests, 31 s;
+`test_refresh_survives_restart` takes 12 s because it restarts the real server". The
+person then sees what the loop costs in every session and what each session adds to it,
+and growth shows long before it hurts.
 
 A session building a feature keeps its own tests cheap and reports the time. It does not
 go on to tune a suite it did not set up: that is separate work the user starts, and the
@@ -82,5 +106,5 @@ and follow it.
 | Skill | Relationship |
 |---|---|
 | `engineering-principles` | Points here from "Which tests to run" whenever a session adds a test, a build step or a CI job, or sets up a suite or pipeline. |
-| `implement-from-requirements` / `implement-from-discovery` / `test-hardening` / `test-audit` | Each points to "What a new test or step costs" at the step where it writes tests. `test-hardening` and `test-audit` report the full run's duration with its command at the commit gate. |
+| `implement-from-requirements` / `implement-from-discovery` / `test-hardening` / `test-audit` | Each points to "What a new test or step costs" at the step where it writes tests. `test-hardening` and `test-audit` start the full run so it cannot be cut off, and report its duration with its command at the commit gate. |
 | `implement-from-requirements` / `implement-from-discovery` | Both point here from their pull-request step — opening a PR is where a session is about to wait on CI. |

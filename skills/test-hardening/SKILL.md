@@ -73,6 +73,7 @@ Hardening raises the *quality of evidence*, never the test count for its own sak
 - **Mocks keep a narrow, legitimate place:** destructive operations you can't safely perform, expensive or rate-limited third-party APIs where every run costs money, and simulated failure conditions (timeouts, 500s) you can't reliably trigger for real. Even then, keep the mock at the smallest boundary needed and never treat mock-only coverage as proof an integration works — note the limitation in the test.
 - **Integration tests carry more weight than unit tests here.** Unit tests earn their place for isolated deterministic logic — calculations, transformations, parsing. The hardening pass leans toward tests that exercise real systems, because that's where unearned confidence hides.
 - **Never add a ceremonial test.** Before adding any test, name the failure it would catch, the criterion it traces to, and why no existing test already catches it. If you can't do all three, don't add it.
+- **A cheaper test that proves the same thing wins.** A test is written once and run in every full suite run for the life of the codebase, hundreds of times, with someone waiting on each. Weigh what a test will cost to run before writing it. Close a gap with one more case or assertion in a test that already builds the state before writing a new test with setup of its own. Prove a boundary once, at the boundary, and the other inputs, edge cases and error cases of the logic behind it at the lowest level that reaches them. Cheaper never means a mock at the boundary the criterion is about: that is no test of it.
 - **Never weaken an assertion to get green.** If hardening surfaces a failure, that's the skill working — root-cause it (see Step 4).
 
 ---
@@ -112,11 +113,13 @@ Present the assessment in one short list ("Assessment: AC-3 has no test evidence
 
 Every fix in every tier must trace to an in-scope criterion. Work down the list until the improvement is meaningful, not until it's exhaustive — judgment call, biased toward covering everything in tier 1 and 2. If the assessment comes back clean (every criterion has credible evidence, no unjustified mocks, assertions are real), say so in one line and stop — do not manufacture work to justify the pass.
 
-Check what each test you add costs. Run it alone and read its duration from the runner. One slower than most tests around it needs a reason you can name, or is made cheaper (`wall-clock-awareness`, "What a new test or step costs").
+Weigh what each test costs to run before writing it ("A cheaper test that proves the same thing wins", above). Then run it alone and read its duration from the runner. One that takes seconds needs a reason you can name: the boundary it proves cannot be reached more cheaply. Without one, make it cheaper without weakening what it proves (`wall-clock-awareness`, "What a new test or step costs").
 
 ### Step 4: Run the Full Suite
 
-Run the complete suite, not just the new or changed tests. Triage every failure by cause:
+Run the complete suite, not just the new or changed tests. Start it with the longest time limit your tool allows, in the background where the tool has one, and send its output to a file you can read while it runs. A session cannot sense how long the suite takes, and a run cut off before its summary proves nothing: the whole run is paid for again.
+
+Triage every failure by cause:
 
 - **A hardened test found a real bug in this session's work** → fix the implementation. This is the skill's best outcome, not a nuisance.
 - **The test itself is wrong** → fix the test to assert the genuinely correct behavior.
@@ -130,7 +133,7 @@ After fixes, re-run the tests that failed, alone, until they pass. Run the full 
 Keep it brief — no FYIs or observation inventories; dismissed discoveries stay dismissed:
 
 1. One or two sentences on what was hardened (e.g., "Added integration tests for AC-2 and AC-5, converted the mocked email-provider client to its sandbox account, strengthened 3 assertions — full suite green"), not a test-by-test inventory.
-2. Confirm the full suite passes, naming the command that ran and how long it took, read from the runner's output, and any failed tests run again after it (Step 4).
+2. Confirm the full suite passes, naming the command that ran and how long it took, read from the runner's output, and any failed tests run again after it (Step 4). Beside it, give what this session's new tests add to every later run, how many and their time run alone, and name any one that takes more than about ten seconds with the reason it cannot be cheaper: "full suite green (`pytest`, 14 min); this work adds 9 tests, 31 s; `test_refresh_survives_restart` takes 12 s because it restarts the real server".
 3. Stage the test files (and any implementation fixes from Step 4), and update the proposed commit message if one was already presented.
 4. Note explicitly that test hardening was performed, so the user doesn't re-run it.
 
@@ -183,7 +186,7 @@ Which error paths, boundary conditions, or malformed-input cases *of the require
 
 ### 6. Report
 
-Return a structured list of findings, ordered: missing evidence first, then unjustified mocks, then weak assertions, then edge cases, then hygiene. For each finding: the criterion or test it concerns, what's wrong, and the smallest fix that would make the evidence credible. Observations outside the criteria are not findings — omit them. **Do not fix anything.**
+Return a structured list of findings, ordered: missing evidence first, then unjustified mocks, then weak assertions, then edge cases, then hygiene. For each finding: the criterion or test it concerns, what's wrong, and the smallest fix that would make the evidence credible, in its cheapest form to run: a case added to a named existing test that already builds the state, where one exists, before a new test. Observations outside the criteria are not findings — omit them. **Do not fix anything.**
 
 ---
 
@@ -195,6 +198,7 @@ Return a structured list of findings, ordered: missing evidence first, then unju
 - Use a fresh-eyes sub-agent for the assessment, then harden in the main agent
 - Prefer real resources in sandbox/dev over mocks; treat unjustified mocks as the highest-value conversions
 - Name the failure each added test would catch — and the criterion it traces to — before adding it
+- Weigh what each added test costs to run, and write the cheaper one when two would prove the same thing
 - Root-cause every failure the hardened suite surfaces — fix the code or fix the test, whichever is genuinely wrong
 - Stop when the improvement is meaningful; say so in one line if the evidence is already credible
 
