@@ -47,6 +47,18 @@ This skill also runs under the No Loose Ends session discipline (`implementation
 
 ---
 
+## Steps the User Can Skip
+
+Three steps can be left out at the user's request: deliverable review (Phase 6), test hardening (Phase 7) and the refactor pass (Phase 8, item 3). **When nothing the user has said asks to skip one, run all three.** Nothing else turns a step off: not a fix that looks small or is mostly UI, not a sense that time is short, not a step that seems unneeded.
+
+The request is in ordinary words, in the prompt that started this chat or in the chat itself ("skip test hardening," "no refactor pass"). Honor any wording that plainly names one of the three, and never ask for a set phrase. Wording that names none of them skips nothing. When the words could mean one of the three or something else ("skip the tests"), take the meaning you are at least 90% sure the user intends and say in one line how you read it; below that, run the step. The fix, its tests (Phase 5), the full suite run before the commit and the commit itself always run, apart from what the user's instructions already say about committing and pushing (`pre-commit-validation`, "Who Commits"). The request covers this session only and is not carried into a continuation prompt.
+
+**When test hardening is skipped,** Phase 7 does not run, but the full suite still gates the commit: load `test-hardening` and run its Step 4 alone, failure triage included, then report the run as its Step 5 item 2 does.
+
+**Record each skip, so nobody reads the step as done and no later session runs it to make up for it.** Where the step would have run, say so in one line. The wrap-up names it as skipped (Phase 8, item 4), and the body of the commit that holds the fix's code carries one line naming every skipped step: `Skipped at the user's request: test hardening, refactor pass`.
+
+---
+
 ## Process
 
 ### Phase 1: Locate the Affected Component's Docs
@@ -168,7 +180,8 @@ Match existing code style. Don't refactor surrounding code unless the change req
 
 In this phase and in deliverable review, run the tests that cover the code this session
 changed. The full suite runs once, on the finished code, as the commit gate that ends test
-hardening (`test-hardening`, Step 4).
+hardening (`test-hardening`, Step 4), or that runs in its place when the user skipped test
+hardening.
 
 1. **Run the existing tests that cover the changed code.** If your change is in covered territory, existing tests verify it. Fix any failures caused by your change; changing what an existing test expects goes through the test tripwire (Phase 4).
 2. **Add tests for new behavior** where the existing suite doesn't cover what you built. Match the codebase's existing test patterns.
@@ -178,7 +191,7 @@ hardening (`test-hardening`, Step 4).
 
 ### Phase 6: Deliverable Review
 
-After tests pass, **automatically run the `deliverable-review` skill.** Don't wait for the user to ask.
+After tests pass, **automatically run the `deliverable-review` skill**, unless the user asked to skip it ("Steps the User Can Skip"). Don't wait for the user to ask.
 
 Announce it clearly:
 
@@ -188,7 +201,7 @@ Apply any fixes the review surfaces. Re-run the tests that cover the fixes. Anno
 
 ### Phase 7: Test Hardening
 
-After deliverable review completes — including any fixes it produced — **automatically run the `test-hardening` skill**, with the same announce-before-and-after pattern. It verifies the tests actually prove the stated intent of this fix (fresh-eyes assessment, then strengthening: missing evidence → mock-to-real conversions → weak assertions), bounded strictly by that intent — it never grows tests for behavior outside it. A suite whose evidence is already credible gets a one-line confirmation, not manufactured work.
+After deliverable review completes — including any fixes it produced — **automatically run the `test-hardening` skill**, unless the user asked to skip it (the full suite then still runs before the commit; "Steps the User Can Skip"), with the same announce-before-and-after pattern. It verifies the tests actually prove the stated intent of this fix (fresh-eyes assessment, then strengthening: missing evidence → mock-to-real conversions → weak assertions), bounded strictly by that intent — it never grows tests for behavior outside it. A suite whose evidence is already credible gets a one-line confirmation, not manufactured work.
 
 ### Phase 8: Wrap-Up
 
@@ -196,11 +209,11 @@ At this or any other terminal state, append the session marker's DONE line (`eng
 
 1. **Capture the discovery → fix linkage in the COMMIT MESSAGE:** what was discovered, what was fixed, and why. The governing documents record intended behavior; the commit explains the change and does not substitute for the pre-code amendment in Phase 4. **This is not licence for a summary in the wrap-up** — say there whether the fix landed, in a sentence or two, and let the commit message and the diff carry the detail (see the continuation test later in this list).
 2. **Stage and validate per `pre-commit-validation`.** First write anything step 5 files into a governing document, so it is in the staged set. Load that skill at the commit boundary — build the expected changeset, leave other sessions' staged files staged, stage only your specific files (never `git add .` or `git add -A`), and run its checks (secrets scan, diff sanity).
-3. **Commit, run `refactor-pass`, then push a feature branch** — the default for finished work unless the user's instructions say otherwise (`pre-commit-validation`, "Who Commits"). Commit the fix with a message following the project's commit conventions (`type(scope): description`), announced with the repo name. Then run `refactor-pass` in this chat without asking; for the typically small changesets this skill ships its usual outcome is a one-line "no refactor warranted", and when it tidies it makes its own `refactor(scope):` commit. Then push when `pre-commit-validation`'s default push or the user's authorization covers it: a feature branch is pushed by default, never forced; without authorization, a push that would land on `develop`, `main` or another integration branch is held — stop after the commits and tell the user in one line to say push when ready. The wrap-up shows each commit's message with the repo name and the validation summary. A session ending Blocked stages its work and presents the commit instead. When the user has said not to commit — in this chat, in the prompt that started it, or in their instructions file — stop at the staged changeset with the message presented, and recommend `refactor-pass` for after the commit lands rather than running it. When the user has said not to push, stop after the commits. When Phase 4 ended the session's code work, the commits hold only documents and there is no refactor pass.
+3. **Commit, run `refactor-pass`, then push a feature branch** — the default for finished work unless the user's instructions say otherwise (`pre-commit-validation`, "Who Commits"). Commit the fix with a message following the project's commit conventions (`type(scope): description`), announced with the repo name, with the `Skipped at the user's request:` line when a step was skipped. Then run `refactor-pass` in this chat without asking, unless the user asked to skip it; for the typically small changesets this skill ships its usual outcome is a one-line "no refactor warranted", and when it tidies it makes its own `refactor(scope):` commit. Then push when `pre-commit-validation`'s default push or the user's authorization covers it: a feature branch is pushed by default, never forced; without authorization, a push that would land on `develop`, `main` or another integration branch is held — stop after the commits and tell the user in one line to say push when ready. The wrap-up shows each commit's message with the repo name and the validation summary. A session ending Blocked stages its work and presents the commit instead. When the user has said not to commit — in this chat, in the prompt that started it, or in their instructions file — stop at the staged changeset with the message presented, and recommend `refactor-pass` for after the commit lands rather than running it. When the user has said not to push, stop after the commits. When Phase 4 ended the session's code work, the commits hold only documents and there is no refactor pass.
 
    **If the user also authorizes opening pull requests, the session is about to wait on CI — and that wait never ends the turn.** Load `wall-clock-awareness` and follow its "Waiting on something external" section: start the CI watch in the background once a check is listed, do the independent work usually queued at this point (the PR numbers into the governing document, memory notes, the next phase's docs) without pushing to the branch under test, then block on a fresh bounded foreground watch and re-issue it on exit 124 until it exits 0 or 1. Check `mergeable` after opening each PR and re-check if it reads UNKNOWN — a CONFLICTING PR runs no CI and looks identical to "waiting". Never report the chat as resuming on its own during a CI wait; the chat stays visibly running until green or red is stated.
 
-4. **Note that deliverable review and test hardening were performed, and give the refactor pass's verdict** — explicitly, so the user doesn't re-run any of them. When the user said not to commit, say the refactor pass is recommended for after their commit.
+4. **Note that deliverable review and test hardening were performed, and give the refactor pass's verdict** — explicitly, so the user doesn't re-run any of them. Name a step the user asked to skip as skipped at their request, never as performed. When the user said not to commit, say the refactor pass is recommended for after their commit, unless the user asked to skip it.
 5. **Sweep the wrap-up for loose ends and hollow promises before writing it, then apply the three-question test.** Every sentence is about the fix and whether it landed, an action only the user can take, or a critical finding labelled as such — anything else, beyond the items this wrap-up list requires, is **deleted**, not softened or footnoted (`implementation-lifecycle`, "Reporting Style"). No FYIs, caveats, "worth noting" or "a few things I noticed" items, and the fix for one you were about to write is to delete the sentence, not to go file the item — an aside is an observation that already failed the gate, and filing it so it can be counted is a side quest earning a disposition it never deserved. Handle only what genuinely survived the gate: deal with it, file it, or, for one of the four stops, surface it in one line with a recommendation. Any "I'll do X" / "X should happen next" about work you could do in this session means the session isn't done — go do it, or file it, before wrapping up. Then apply the continuation test (`implementation-lifecycle`): dispositioned items that the work's natural continuation will handle get no individual mention — represent them only in a one-line disposition ledger of counts and destinations ("**Dispositions:** 1 assumption declared, 2 items filed to phase-3"), omitted when nothing was dispositioned. Beyond that line, the wrap-up names only what needs the user. Then apply Done Means Done (`implementation-lifecycle`): declare the fix complete and stop — never append a fresh concern after the declaration.
 6. **Count declared business-logic assumptions in the disposition ledger line; don't call them out.** Every business-logic assumption this session wrote to the assumptions document is one count in the ledger line ("2 business assumptions declared"), never a list, a callout or a reminder (`implementation-lifecycle`, "Reporting Style"). The assumptions document is where they live, and the count is the user's cue to refresh the stakeholder review package.
 
@@ -222,6 +235,7 @@ At this or any other terminal state, append the session marker's DONE line (`eng
 - Auto-run `deliverable-review` after tests pass and announce both before and after
 - Auto-run `test-hardening` after deliverable review completes, with the same announce pattern
 - Run `refactor-pass` at wrap-up, after the fix's commit and before any push — never before the commit
+- Run all three of those unless the user asked, in any wording, to skip one; then skip it, still run the full suite before the commit, and name the skip in the wrap-up and the commit body
 - Stage only the files you modified; commit them by default and push a feature branch, unless the user's instructions say otherwise
 
 ### DO NOT

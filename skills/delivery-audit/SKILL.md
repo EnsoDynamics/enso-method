@@ -8,7 +8,7 @@ user-invocable: true
 
 An independent check, once a PRD's planned phases are all closed, that every acceptance criterion is built. It asks one question of each criterion: **could a user, or the system the criterion is about, get this behavior from the code as it stands?** It grades nothing about tests; `test-audit` does that next. Gaps become completion phases at the end of the plan, built by `implement-from-requirements` like any other phase.
 
-Every phase already ran `deliverable-review`. That is not enough on its own:
+Every phase normally ran `deliverable-review`. That is not enough on its own:
 
 - **Each review saw one phase's diff.** Nothing re-checks a criterion a later phase broke, a cross-cutting criterion across all the phases, or a part that fell between two of them.
 - **A phase's Closed line is written by the session that built it.** Its own wrap-up decided the criteria were met.
