@@ -89,7 +89,7 @@ These come from the same sources as the signals and are absolute:
 1. Identify the mode. Same chat: the work just implemented is the anchor and the session's own experience is admissible evidence. Fresh chat: obtain the changeset and requirements anchors, asking for whichever is missing.
 2. **Confirm the feature work is committed.** If it is still uncommitted or only staged, stop and say the pass runs once that commit lands. Refactoring only ever happens on top of a committed baseline, so a refactor that goes wrong is trivially revertible and never entangles the feature diff.
 3. **Confirm the checkout actually contains the work, and note what else is in flight.** Verify the anchor commit is reachable from HEAD (`git merge-base --is-ancestor <sha> HEAD`) — if it isn't (wrong branch, unfetched work), stop and say so rather than refactoring code that doesn't contain the feature. Then check `git status` for other sessions' uncommitted or staged files on this shared checkout: proceed only if the refactor's scope doesn't touch them, and never sweep them into staging.
-4. Confirm the safety net: the full relevant suite is green. In the same-chat case this was just established by the full suite run before the feature commit: `test-hardening`'s, or the implement skill's own when the user asked to skip test hardening, which is no reason to stop or to recommend it. Standalone, run it before touching anything. **If the suite is red, diagnose before routing**: an environmental failure (missing credentials, wrong profile or interpreter) gets fixed as environment setup; genuinely weak or failing tests mean stop and recommend `test-hardening` first. Refactoring without a trustworthy net is the classic anti-pattern this ordering exists to prevent.
+4. Confirm the safety net: the full relevant suite is green. In the same-chat case this was just established by the full suite run before the feature commit: `test-hardening`'s, or the implement skill's own when the user asked to skip test hardening, which is no reason to stop or to recommend it. A run cut off at its two-hour limit still counts when the tests covering the code in scope passed. Standalone, run it before touching anything, started and waited on as `test-hardening` Step 4 says. **If the suite is red, diagnose before routing**: an environmental failure (missing credentials, wrong profile or interpreter) gets fixed as environment setup; genuinely weak or failing tests mean stop and recommend `test-hardening` first. Refactoring without a trustworthy net is the classic anti-pattern this ordering exists to prevent.
 5. Establish the code in scope: the files this work touched (`git show <sha> --stat` / `git diff <base>..<head>` of the shipped changeset).
 
 ### Step 2: Assess Against the Signals
@@ -107,7 +107,7 @@ State the verdict citing specific signals with specific evidence — or their ab
 ### Step 4: Execute
 
 1. Perform the tidies one at a time, smallest first, running the relevant tests after each.
-2. Run the **full suite** at the end — the same command `test-hardening` ran, named in the wrap-up.
+2. Run the tests that cover the tidied code at the end. The full suite has had its one run (Step 1) and does not run again (`engineering-principles`, "Which tests to run").
 3. Any failure is triaged honestly: the refactor broke it → fix the refactor (or revert that tidy); never adjust a test to absorb a behavior change, because a behavior change means the two-hats rule was violated.
 4. Stage the refactored files (only them, never `git add .`) and validate per `pre-commit-validation`. Inside an implement chain, skip its Step 1 pull: the branch was brought current for the feature commit, and a remote that moved since shows up as a rejected push (in the shared checkout, reported with both commits left local). Announce the `refactor(scope): ...` message with the repo name, and commit. Inside an implement chain, the chain pushes next; run standalone, push yourself when `pre-commit-validation`'s default push or the user's authorization covers it ("Who Commits") — a feature branch by default, never forced; without authorization, a push that would land on an integration branch is held for the user's word. Its own-commits check stops the push when the anchor commit is someone else's unpushed work; say so and leave the refactor commit local. When the user's instructions say not to commit or not to push (`pre-commit-validation`, "Who Commits"), stop where they say: at the staged change with its message presented, or after the commit.
 
@@ -117,7 +117,7 @@ A warranted refactor that exceeds the small-tidy bound is **deferred, not attemp
 
 ### Step 6: Wrap-Up
 
-When the pass declines, its one-line verdict is the whole wrap-up. Otherwise one paragraph, mirroring the chain's no-loose-ends discipline: what was tidied, confirmation the full suite is green with the command and how long it took named, and the `refactor(scope):` commit with the repo named and whether it was pushed or held (or the staged change and its message, when the user said not to commit). Note explicitly that the refactor pass was performed, so the user doesn't re-run it. No FYIs, no inventory of dismissed observations, no adjacent-code commentary.
+When the pass declines, its one-line verdict is the whole wrap-up. Otherwise one paragraph, mirroring the chain's no-loose-ends discipline: what was tidied, confirmation the tests covering the tidied code are green, with the command and how long it took named, and the `refactor(scope):` commit with the repo named and whether it was pushed or held (or the staged change and its message, when the user said not to commit). Note explicitly that the refactor pass was performed, so the user doesn't re-run it. No FYIs, no inventory of dismissed observations, no adjacent-code commentary.
 
 ---
 
@@ -128,7 +128,7 @@ When the pass declines, its one-line verdict is the whole wrap-up. Otherwise one
 - Default to declining — "no refactor warranted" in one line is the expected common outcome
 - Cite specific, checkable evidence for every signal claimed (files, fragments, edit sites) — and use same-chat experiential evidence when it exists
 - Keep every accepted refactor inside Beck's small-tidy bound; brief-and-stop anything larger
-- Execute in small steps with tests between, and finish with the full suite green
+- Execute in small steps with tests between, and finish with the tests covering the tidied code green
 - Keep the refactor in its own `refactor(scope):` commit, sequenced after the feature commit
 - Ask for the changeset and requirements anchors when invoked standalone, rather than inferring them
 

@@ -41,7 +41,7 @@ It also costs something real. The main agent's accumulated context is what carri
 
 A workable fresh-chat invocation: *"Run test-hardening on `<path to the phase doc or PRD>` — the implementation is in the last commit."*
 
-One caveat grows with distance from the implementation. Step 4's triage of a failing test into "regression this work caused" versus "pre-existing debt" assumes the suite's starting state is known. Hardening a commit from days ago, with unrelated work landed in between, makes that call unreliable. Establish the baseline explicitly in that situation — run the suite before changing anything, or check the parent commit — rather than assuming a failure is pre-existing.
+One caveat grows with distance from the implementation. Step 4's triage of a failing test into "regression this work caused" versus "pre-existing debt" assumes the suite's starting state is known. Hardening a commit from days ago, with unrelated work landed in between, makes that call unreliable. Establish the baseline explicitly in that situation — run the failing tests alone on the parent commit — rather than assuming a failure is pre-existing.
 
 ---
 
@@ -57,7 +57,7 @@ How the boundary applies in practice:
 
 - **The assessment may look broadly; the action may not.** The sub-agent examines all tests covering this session's work, but every fix the main agent makes must trace to an in-scope criterion. A discovery that doesn't is an observation, and the default disposition for an observation is **dismiss — silently, no wrap-up mention** (this is the Materiality Gate; `implementation-lifecycle` has the full treatment, but the rule stands on its own here).
 - **"Edge case" means an edge case *of a criterion*.** Boundary conditions and error paths of required behavior are in scope. An edge case of behavior no criterion requires is a new requirement being invented mid-hardening — out.
-- **Full-suite failures get triaged by cause, not adopted wholesale.** A test your change broke is a regression — material, fix it. A test that was already failing before this session's work is pre-existing debt — out of scope; mention it in one line so the user knows the suite wasn't fully green when you arrived, and move on. Never "fix" it here, and never write new tests around it.
+- **Full-suite failures get triaged by cause, not adopted wholesale.** A test your change broke is a regression — material, fix it. A test that was already failing before this session's work is pre-existing debt — out of scope; mention it in one line so the user knows the suite wasn't fully green when you arrived, and move on. On a branch that carries earlier sessions' work on the same PRD, "before this session's work" means before the branch's (`engineering-principles`, "Which tests to run"). Never "fix" it here, and never write new tests around it.
 - **One exception, and only one.** A genuinely critical finding, as `implementation-lifecycle` defines it ("The Critical Exception": real money moving wrongly, production data lost, production down, a live secret or customer data exposed), is surfaced regardless of scope, as that section says. The boundary is for the immaterial; it is never a reason to unsee something dangerous.
 
 ---
@@ -117,23 +117,23 @@ Weigh what each test costs to run before writing it ("A cheaper test that proves
 
 ### Step 4: Run the Full Suite
 
-Run the complete suite, not just the new or changed tests. Start it with the longest time limit your tool allows, in the background where the tool has one, and send its output to a file you can read while it runs. A session cannot sense how long the suite takes, and a run cut off before its summary proves nothing: the whole run is paid for again.
+This is the session's one full-suite run, the gate before the commit. An implement skill runs this step alone when the user skipped the rest of test hardening, so the run happens here either way and nowhere else. Run the complete suite, not just the new or changed tests, started and waited on as `wall-clock-awareness` says ("Start the full run once, with a two-hour limit").
 
 Triage every failure by cause:
 
 - **A hardened test found a real bug in this session's work** → fix the implementation. This is the skill's best outcome, not a nuisance.
 - **The test itself is wrong** → fix the test to assert the genuinely correct behavior.
-- **A pre-existing test unrelated to this work was already failing** → out of scope. One-line mention to the user; do not fix it here.
+- **A pre-existing test unrelated to this work was already failing** → out of scope. One-line mention to the user; do not fix it here. On a PRD's branch, the branch's earlier work counts as this work (`engineering-principles`, "Which tests to run").
 - **Never** silence, skip, loosen, or delete a failing test just to get green — that inverts the entire purpose of the pass.
 
-After fixes, re-run the tests that failed, alone, until they pass. Run the full suite again only when a fix changed more than the failed tests themselves, or the run stopped before every test ran (`engineering-principles`, "Which tests to run"). Pre-existing unrelated failures are noted and excluded.
+After fixes, re-run the tests that failed, alone, until they pass, with the tests that cover anything else a fix changed. The full suite does not run a second time, after a fix or after its two-hour limit cut it off: the failed tests and the tests that cover this session's change gate the commit then (`engineering-principles`, "Which tests to run"). Pre-existing unrelated failures are noted and excluded.
 
 ### Step 5: Wrap-Up
 
 Keep it brief — no FYIs or observation inventories; dismissed discoveries stay dismissed:
 
 1. One or two sentences on what was hardened (e.g., "Added integration tests for AC-2 and AC-5, converted the mocked email-provider client to its sandbox account, strengthened 3 assertions — full suite green"), not a test-by-test inventory.
-2. Confirm the full suite passes, naming the command that ran and how long it took, read from the runner's output, and any failed tests run again after it (Step 4). Beside it, give what this session's new tests add to every later run, how many and their time run alone, and name any one that takes more than about ten seconds with the reason it cannot be cheaper: "full suite green (`pytest`, 14 min); this work adds 9 tests, 31 s; `test_refresh_survives_restart` takes 12 s because it restarts the real server".
+2. Confirm the full suite passes, naming the command that ran and how long it took, read from the runner's output, and any failed tests run again after it (Step 4). Beside it, give what this session's new tests add to every later run, how many and their time run alone, and name any one that takes more than about ten seconds with the reason it cannot be cheaper: "full suite green (`pytest`, 14 min); this work adds 9 tests, 31 s; `test_refresh_survives_restart` takes 12 s because it restarts the real server". A run cut off at its limit is reported as cut off, with how far it got and what ran after it (`wall-clock-awareness`, "Report what the full run took").
 3. Stage the test files (and any implementation fixes from Step 4), and update the proposed commit message if one was already presented.
 4. Note explicitly that test hardening was performed, so the user doesn't re-run it.
 

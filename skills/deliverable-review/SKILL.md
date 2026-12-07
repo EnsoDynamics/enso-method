@@ -203,7 +203,7 @@ Then, for either kind:
 For code changes:
 - Run linter on modified files
 - Check for unused imports or missing dependencies
-- Confirm existing tests still pass (if applicable)
+- Run the tests that cover the changed code. Do not start the full suite: it has one run, at the commit gate (`engineering-principles`, "Which tests to run")
 
 ### 8. Scan for Secrets
 

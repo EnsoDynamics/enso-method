@@ -174,26 +174,76 @@ exist.
 ### Which tests to run
 
 While iterating, run only the tests that cover the code you are changing. The full suite
-is the gate before commit. Start that run with the longest time limit the tool allows, in
-the background where the tool has one, with its output sent to a file: a run cut off
-before its summary proves nothing, and the whole run is paid for again.
+runs once for a session's work, on the finished code, as the gate before commit, and one
+step owns that run:
+
+- **In an implement chain:** `test-hardening`, Step 4. When the user skipped test
+  hardening, the implement skill still runs that step, alone.
+- **In a `test-audit` fixing chat:** its Step 6.
+- **In a `refactor-pass` run on its own:** its Step 1.
+- **In work done outside those skills:** the last step before the commit.
+- **At the close of work whose earlier full run was cut off:** the session that closes
+  it, only as "A cut-off run does not close the work" below says.
+
+No other step, skill or sub-agent starts the full suite, except in work on the suite
+itself (speeding it up), which has to measure it. `wall-clock-awareness` ("Start
+the full run once, with a two-hour limit") says how it is started and waited on.
+
+The commit a full run gates carries one line in its body: `Full suite finished` with the
+command and time, or `Full suite cut off` with how far it got.
 
 When the full run fails, the next run is the failed tests, not the suite. Run them alone,
 by file or by name, and read the runner's first lines to see that the filter took: a
 command that starts the whole suite anyway is stopped and its filter fixed. Fix what this
 session's work broke and repeat on those tests until they pass; a failure that was there
-before the session's work is named in the wrap-up and left. A test that passes alone with
+before the session's work is named in the wrap-up and left. On a branch that carries
+earlier sessions' work on the same PRD, "before the session's work" means before the
+branch's: when the failing test, or the code it exercises, is among the files the
+branch changed (`git diff --name-only origin/<shared branch>...HEAD`), the failure is
+fixed here, whichever session caused it. A test that passes alone with
 nothing changed still failed for a reason: read its failure for the cause (a deadline
 missed on a busy machine, state another test left behind) and name it in the wrap-up,
 fixing it when a test this session wrote or changed left that state. Then:
 
-- **The full run ran every test, and nothing has changed since but the failed tests
-  themselves:** the gate is met. Every other test passed, and nothing it exercises has
-  changed. The wrap-up gives the full run's command and time, and the tests run again
-  after it.
-- **Anything else changed** (implementation code, a helper or fixture other tests share),
-  **or the run stopped before every test ran:** run the tests that cover the change, then
-  the full suite again, on the finished code.
+- **The full run ran every test:** the gate is met once the failed tests pass, along with
+  the tests that cover anything else changed since (implementation code, a helper or
+  fixture other tests share). The suite does not run a second time: every other test
+  passed, and the tests that cover the change are the ones that would catch what it
+  broke. The wrap-up gives the full run's command and time, and the tests run again after
+  it.
+- **The run was cut off at its two-hour limit:** do not start it again. Run alone the
+  tests that had failed before the cut-off, run the tests that cover this session's
+  change, and go on to the commit when they pass. The wrap-up says the full run was cut
+  off at two hours and how far it got, so nobody reads the work as fully tested.
+- **The run died early for a reason of its own** (a build error, a runner that crashed),
+  **or a tool's shorter limit killed it because it was started without the two hours:**
+  fix the cause and start it again, once, the way `wall-clock-awareness` says. A run that
+  never had its two hours is not the one full run.
+
+**A cut-off run does not close the work.** It lets a session commit and the next session
+start. It does not let the work into a shared branch. The session that closes the work
+(the test audit that finds a split PRD's track complete; for work no audit follows, the
+session that committed it) checks before it says the work is done or opens a pull
+request: `git log -1 -i --grep='^Full suite' --format=%B origin/<shared branch>..HEAD`.
+When the branch's most recent `Full suite` line reads cut off, or this session's own run
+was cut off, a full run has to finish on the branch as it now stands. Take the first
+that applies:
+
+- **This session's own full run finished:** that is the run.
+- **The repository's pull-request checks run the whole suite** (read the CI
+  configuration): they are the run. A session that opens the pull request waits for them
+  (`wall-clock-awareness`, "Waiting on something external"). When the user or an
+  orchestrator opens it, the wrap-up says the merge waits for those checks. A red check
+  is a failed full run, and the work is not done until its failed tests pass.
+- **Neither, and this session has not started the full suite:** start it now, once.
+- **Neither, and this session's run was cut off:** the work is not done. Commit and push
+  the feature branch as usual, open no pull request and merge nothing. Record one line
+  under `## Pending human actions` (`implementation-lifecycle`, "Human-Action Items";
+  work with no governing document carries it in the wrap-up alone): the user runs the
+  full suite on this branch without the two-hour limit and opens the pull request when
+  it passes. The wrap-up names it first, with how far each run got and what the log shows about where
+  the time went. Speeding the suite up is a session of its own that the user starts
+  (`wall-clock-awareness`); do not start it here.
 
 Tests, builds and CI are run again by every later session, and the person waiting pays for
 every run. An agent does not feel that time, so read it from what the runner prints. When

@@ -18,8 +18,8 @@ action the session takes or a duration a tool prints:
 - **Adding or changing a test, a fixture, a build step, a CI job or a proof script, or
   running the same dry run or test-environment run again while building.** Follow "What a
   new test or step costs" below.
-- **About to start a full suite, build or pipeline run.** Follow "Start the full run so it
-  cannot be cut off" below.
+- **About to start a full suite, build or pipeline run.** Follow "Start the full run once,
+  with a two-hour limit" below.
 - **A full suite, build or pipeline run finishes.** Follow "Report what the full run took"
   below.
 - **About to wait on CI, a deployment or a remote job.** Follow "Waiting on something
@@ -61,13 +61,28 @@ The same holds for what the session itself runs repeatedly while building, such 
 run or a run against a test environment: read how long one run takes, iterate on the
 smallest input that shows the result, and run the whole thing once at the end.
 
-## Start the full run so it cannot be cut off
+## Start the full run once, with a two-hour limit
 
-A session cannot tell whether a suite takes five minutes or ninety, and a tool stops a
-command at its time limit. Start a full suite, build or pipeline run with the longest
-limit the tool allows, in the background where the tool has one, and send its output to a
-file that can be read while it runs. A limit set too long costs nothing. A run cut off
-before its summary proves nothing, and the whole run is paid for again.
+A session cannot tell whether a suite takes five minutes or ninety, and each tool cuts a
+long command off in its own way. So a full suite, build or pipeline run gets one start
+and one limit:
+
+- **Two hours, set on the command itself, with its output sent to a file.** A run started
+  with a shorter limit is cut off before its summary: it proves nothing, and the whole
+  run is paid for again.
+- **Started the way the tool lets a command run that long,** which in most tools is in
+  the background. Nothing else runs beside it: the background is only how the command
+  gets its two hours.
+- **Waited on in the foreground,** in bounded calls re-issued until the run has ended. Do
+  not end the turn on a running suite, and do not leave a second command in the
+  background to watch it: unlike a CI watch, which ends with its job, a watcher on a log
+  outlives a run that was cut off.
+- **Not started again when the limit cuts it off.** `engineering-principles`, "Which tests
+  to run", says what gates the commit then.
+
+Before the first full run of a session, read
+[Starting and waiting on a full suite run](references/starting-and-waiting-on-a-full-suite-run.md)
+for the commands and each tool's limits, and follow it.
 
 ## Report what the full run took
 
@@ -79,6 +94,10 @@ cheaper: "full suite green (`pytest`, 14 min); this work adds 9 tests, 31 s;
 `test_refresh_survives_restart` takes 12 s because it restarts the real server". The
 person then sees what the loop costs in every session and what each session adds to it,
 and growth shows long before it hurts.
+
+A run cut off at its limit is reported as cut off, with how far it got and what ran after
+it: "full suite cut off at 2 h (`pytest`, 141 of 240 files run); the 3 failures pass
+alone, and the 27 files covering this change pass".
 
 A session building a feature keeps its own tests cheap and reports the time. It does not
 go on to tune a suite it did not set up: that is separate work the user starts, and the
@@ -106,5 +125,5 @@ and follow it.
 | Skill | Relationship |
 |---|---|
 | `engineering-principles` | Points here from "Which tests to run" whenever a session adds a test, a build step or a CI job, or sets up a suite or pipeline. |
-| `implement-from-requirements` / `implement-from-discovery` / `test-hardening` / `test-audit` | Each points to "What a new test or step costs" at the step where it writes tests. `test-hardening` and `test-audit` start the full run so it cannot be cut off, and report its duration with its command at the commit gate. |
+| `implement-from-requirements` / `implement-from-discovery` / `test-hardening` / `test-audit` | Each points to "What a new test or step costs" at the step where it writes tests. `test-hardening` and `test-audit` start the full run once with its two-hour limit, and report its duration with its command at the commit gate. |
 | `implement-from-requirements` / `implement-from-discovery` | Both point here from their pull-request step — opening a PR is where a session is about to wait on CI. |
