@@ -128,6 +128,7 @@ The name is the first line of the prompt and the argument to the tool's rename c
    | `autonomous-prd-refinement` | `prd refine` |
    | Technical Design writing (`technical-design-writing-standards`) | `tdd` |
    | `review-technical-design` | `tdd review` |
+   | `technical-design-overview` | `tdd overview` |
    | `autonomous-design-refinement` | `tdd refine` |
    | `phase-split` | `phase split` |
    | `stakeholder-review-package` | `stakeholder pkg` |

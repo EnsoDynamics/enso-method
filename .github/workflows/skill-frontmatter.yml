@@ -52,3 +52,6 @@ jobs:
 
       - name: Check stakeholder review renderer
         run: python3 -m unittest discover -s skills/stakeholder-review-package/scripts -p 'test_*.py'
+
+      - name: Check technical design overview renderer
+        run: python3 -m unittest discover -s skills/technical-design-overview/scripts -p 'test_*.py'

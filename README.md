@@ -79,7 +79,8 @@ flowchart TD
       research --> fold["<b>Fold the answers in</b><br/>PRD and design updated"]
       fold -. "repeat until no gaps are left" .-> gaps
     end
-    dreview --> gaps
+    dreview --> overview["<b>Design overview</b><br/>technical-design-overview"]
+    overview --> gaps
     fold --> assumptions[("<b>Assumptions register</b><br/>business decisions for<br/>stakeholders to confirm")]
     fold -- "ready and consolidated" --> package["<b>Stakeholder review package</b><br/>stakeholder-review-package<br/>unless declined"]
   end
@@ -182,7 +183,8 @@ agent (in Codex, pick skills from the `$` menu or type the full name, such as
    now, answer it, and hand the folder to whoever builds it.
 2. **Design and refine.** Run `/technical-design-writing-standards`. It drafts the design and
    has `review-technical-design` check and fix it, with a list of the sections worth your
-   reading. Then run `/autonomous-design-refinement` to close the gaps. When requirements
+   reading, and `technical-design-overview` turns the result into one page that shows how the
+   new work runs and what is expensive to change. Then run `/autonomous-design-refinement` to close the gaps. When requirements
    are ready and consolidation is complete, it prepares the stakeholder review package
    automatically unless you decline it; sharing and stakeholder feedback remain optional.
 3. **Plan the phases.** Run `/phase-split`. It sizes the work, writes phase documents when
@@ -236,6 +238,7 @@ directory under `skills/` with a `SKILL.md` is one skill, in the open
 - `prd-writing-standards` — write a PRD, and where the documents live
 - `technical-design-writing-standards` — write or check a technical design
 - `review-technical-design` — a senior review of the drafted design that checks it against the real code and your house standards, fixes what it finds, and lists the sections worth your own reading
+- `technical-design-overview` — a single HTML page made from the reviewed design: how the new work runs step by step, where its data lives, its interfaces and the choices that are expensive to change
 - `assumptions-document-writing`, `assumptions-document-feedback` — declare business assumptions and fold in stakeholder answers; once a build has started, fixes go into its plan and new asks, apart from minor ones, into one follow-on PRD; every other PRD a change reaches is amended in the same round and given one fresh check
 - `stakeholder-review-package` — create a single HTML review package with selected requirements, every open business assumption ordered by impact, contextual mockups and downloadable feedback
 

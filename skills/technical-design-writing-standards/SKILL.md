@@ -1,6 +1,6 @@
 ---
 name: technical-design-writing-standards
-description: Standards and process for writing technical design documents — architecture decisions, interfaces, data models, and integration points, including designs for changes to an existing system. Use to write a design from a refined PRD, or to check one; the draft is committed and handed to review-technical-design, then autonomous-design-refinement. Not implementation instructions.
+description: Standards and process for writing technical design documents — architecture decisions, interfaces, data models, and integration points, including designs for changes to an existing system. Use to write a design from a refined PRD, or to check one; the draft is committed and handed to review-technical-design, then technical-design-overview and autonomous-design-refinement. Not implementation instructions.
 user-invocable: true
 ---
 
@@ -50,7 +50,8 @@ A system can be mixed; say which parts are which. `autonomous-design-refinement`
 5. **Check before handing it over.** Every acceptance criterion is covered by something in the design, nothing is designed that no criterion asks for, and it can be read in one sitting.
 6. **Commit the draft** as `docs({feature}): draft technical design`, with the assumptions document if it changed, and the PRD if "Price Each Criterion" changed it. This is the default; the user's instructions override it (`pre-commit-validation`, "Who Commits"). It keeps the review's changes one diff of their own.
 7. **Run `review-technical-design` in a fresh context**: a subagent, or a new chat where subagents aren't available. Its architecture pass starts from a design it sketches before reading this one, which the session that wrote the draft can't do. It revises the design in place and commits the revision, and it skips itself for a design that follows an established pattern.
-8. **Then `autonomous-design-refinement`** refines the PRD and design together to implementation-ready. Relay the review's report first: its verdict, its questions for the user and its sections worth reading. The user's own read of the design comes next when the user wants one: recommended, never required, and when to carry on follows `using-the-enso-method`, "Routing Rules".
+8. **Run `technical-design-overview`** on the reviewed design. It makes the page a person reads in place of the whole design: how the new work runs, where its data lives and what is expensive to change.
+9. **Then `autonomous-design-refinement`** refines the PRD and design together to implementation-ready. Relay the review's report first: its verdict, its questions for the user and its sections worth reading, with the overview as where to start. The user's own read of the design comes next when the user wants one: recommended, never required, and when to carry on follows `using-the-enso-method`, "Routing Rules".
 
 ### Price Each Criterion
 

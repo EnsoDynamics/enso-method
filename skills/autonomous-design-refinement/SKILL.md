@@ -392,7 +392,7 @@ Next: consolidation (Phase 8), once this commit lands
 Recommended next steps:
 1. Review assumptions awaiting business validation
 2. Address blockers or final-verification items
-3. When requirements are ready, after consolidation prepare `stakeholder-review-package` unless declined, then run `phase-split` to size and plan the work without implementing
+3. When requirements are ready, after consolidation refresh `technical-design-overview` and prepare `stakeholder-review-package` unless declined, then run `phase-split` to size and plan the work without implementing
 ```
 
 ### Phase 8: Consolidation (the last refinement step, after the completion commit)
@@ -425,7 +425,7 @@ If the session ends mid-pass, the edits already made stay. Resume with the docum
 
 **Finish** by committing the documents, under the same default as Phase 5, as `docs({feature}): consolidate repeats after design refinement — design {before} → {after} words`, with a body giving each document's words before and after, the number of repeats replaced, the deletions by category, any disagreements added to Open Questions, and the check's result.
 
-When the requirements are ready, invoke `stakeholder-review-package` after the consolidation commit to create or refresh the HTML from the final sources, unless the user declined it. Do not wait to be asked; sharing and stakeholder feedback remain optional, and the package skill's existing delivery rules apply. Then hand off to `phase-split`.
+When the requirements are ready, run `technical-design-overview` after the consolidation commit to create or refresh the design's overview from the final design. Then invoke `stakeholder-review-package` to create or refresh the HTML from the final sources, unless the user declined it. Do not wait to be asked; sharing and stakeholder feedback remain optional, and the package skill's existing delivery rules apply. Then hand off to `phase-split`.
 
 ---
 
