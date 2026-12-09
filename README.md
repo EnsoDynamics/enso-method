@@ -233,7 +233,7 @@ directory under `skills/` with a `SKILL.md` is one skill, in the open
 - `using-the-enso-method` — the map: which skill runs at each stage, in what order, and where you review. Ask your agent to "use the Enso Method" and it loads this
 
 **Requirements and design**
-- `requirements-intake` — when the material is raw (meeting transcripts, long threads, earlier AI sessions, a prior attempt's documents or code), bring what is worth keeping into the repo as marked reference material, and record what the stakeholders actually decided, in their own words, before any requirements are written
+- `requirements-intake` — when the material is raw (meeting transcripts, long threads, earlier AI sessions, a prior attempt's documents or code), bring what is worth keeping into the repo as marked reference material, and record what the stakeholders actually decided, in their own words, before any requirements are written. It also brings a brief or a prototype handoff into `source-material/` unchanged, and asks what you mean before bringing anything in
 - `initiative-breakdown` — cut an initiative, an idea too big for one PRD, into right-sized planned PRDs that each reach production
 - `prd-writing-standards` — write a PRD, and where the documents live
 - `technical-design-writing-standards` — write or check a technical design

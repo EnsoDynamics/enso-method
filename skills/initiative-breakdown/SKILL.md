@@ -127,6 +127,8 @@ Users name their inputs anything ("Product Brief", "context package", `notes.md`
 
 **When the input is a requirements intake record** (`source-material/{name}/{name}-requirements-intake.md`): its decisions, constraints, conflicts and unresolved items are merged into the brief like any input, stated in the brief's words and the stakeholders' terms, with the quotes left in the record, but the record itself is not moved or removed by items 3 and 4. It stays in `source-material/` as the trace back to what the stakeholders said, and, like any material there, the brief neither links nor names it.
 
+**When the input is a brief under `source-material/`** (`source-material/{name}/{name}-brief.md`): it is merged into the initiative brief like any input, and it and the screens beside it are not moved or removed by items 3 and 4. They stay in `source-material/` as received, and the initiative brief neither links nor names them. When a requirements intake record sits in the same folder, the record is the input and the brief is not merged a second time.
+
 **When the input is an oversized draft PRD** (the size check in `prd-writing-standards` tripped mid-draft): the draft becomes the initiative brief. Move it out of `docs/prds/`, and remove its now-empty PRD directory, since it was never one PRD. Its acceptance criteria stay in the brief as source material for the planned PRDs. This is for a draft that belongs to no initiative. A planned PRD that outgrows the band while it is being written is re-cut inside its own initiative instead ("Re-cutting a planned PRD", in Keeping the Initiative Current), never made a new one.
 
 ### Step 4: Find the Seams

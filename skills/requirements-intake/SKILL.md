@@ -1,12 +1,12 @@
 ---
 name: requirements-intake
-description: First step when the material handed over is raw — meeting transcripts, long email or chat threads, earlier AI sessions, notes, documents or code from a prior attempt, or a large mixed pile of them. Brings the stakeholders' own material, and any prototype or earlier code, into a quarantined source-material/ folder with every file marked as unvetted reference, and leaves the rest of the pile out. Then reads all of it, separates what the business stakeholders actually decided from discussion, exploration and text no stakeholder said or chose, keeps the latest position on each topic, and writes one requirements intake record built on the stakeholders' own words, quoted, with every source cited. The PRD (prd-writing-standards) or the initiative breakdown is then written from that record instead of the pile. Skip it for a written brief or an email or two.
+description: First step when what the business handed over for something new has to come into the repository before a PRD is written. Finds out what is being brought in, and asks instead of guessing when that isn't clear. Material that already states intent (a brief, notes, a short email, a prototype with a document saying what it is for) comes into source-material/ as a brief with its screens beside it, unchanged. Raw material (meeting transcripts, long email or chat threads, earlier AI sessions, documents or code from a prior attempt, a large mixed pile) comes in quarantined and marked as unvetted reference, then is read in full to write one requirements intake record of what the stakeholders decided, in their own words, quoted, with every source cited. The PRD or the initiative breakdown is written from the brief or the record. Use for "bring this in", "I have source material", a handed-over prototype, or raw material of any size. Not for material about a PRD that already exists.
 user-invocable: true
 ---
 
 # Requirements Intake
 
-Turn raw source material into one record of what the business decided, in the stakeholders' own words. The skill works in two parts: Part 1 brings the material worth keeping into the repository, quarantined and marked as reference; Part 2 reads all of the material and writes the record. `prd-writing-standards`, or `initiative-breakdown` when the work is bigger than one PRD, then works from that record.
+Take in what the business handed over for something new to build, before anything is written from it. Material that already says what is wanted comes in as a brief, by the short path. Raw source material is turned into one record of what the business decided, in the stakeholders' own words, by the full path in two parts: Part 1 brings the material worth keeping into the repository, quarantined and marked as reference; Part 2 reads all of the material and writes the record. `prd-writing-standards`, or `initiative-breakdown` when the work is bigger than one PRD, then works from the brief or the record.
 
 ## Why This Exists
 
@@ -16,20 +16,82 @@ Handed raw material directly, a PRD inherits its noise. Exploration becomes a re
 
 ## When to Use
 
-Run it before the first draft of the PRD, or of the initiative breakdown when the work is bigger than one PRD, on the business context that draft will be written from: everything the business has said, written or handed over about what it wants, however it arrived. It turns that context into the one input the draft is written from. Use it when that material is raw:
+Run it before the first draft of the PRD, or of the initiative breakdown when the work is bigger than one PRD, on the business context that draft will be written from: everything the business has said, written or handed over about what it wants, however it arrived. It turns that context into the one input the draft is written from. Its full path is for material that is raw:
 
 - One or more meeting transcripts, especially long, conversational ones.
 - Email, chat or ticket threads with decisions scattered through the replies.
 - Earlier AI chat sessions, or documents or code produced in an earlier attempt at the same work.
 - A mix of these, or anything too large or too tangled to read as one statement of intent.
 
-Skip it, and go straight to `prd-writing-standards`, when the input already states intent: a written brief, a short email or two, notes the user wrote for this purpose, or an existing PRD being revised. Once a PRD exists, new material about it goes to `assumptions-document-feedback` or `implement-from-discovery`, not here. Raw material that arrives before the PRD is written extends the existing record (Step 10).
+Material that already states intent needs no record: a written brief, a short email or two, notes the user wrote for this purpose, or a prototype handoff with its intent document. A person working by hand can take it straight to `prd-writing-standards`. When it has to be in the repository first, because someone else handed it over or because a teammate or an orchestrator will start the PRD from the shared branch, it comes in by the short path below. An existing PRD being revised is not intake. Once a PRD exists, new material about it goes to `assumptions-document-feedback` or `implement-from-discovery`, not here. Raw material that arrives before the PRD is written extends the existing record (Step 10).
 
-**Effort.** Run this skill at a very high reasoning effort, above the usual high setting. It runs once per piece of work, its record is the only thing later skills read, and a decision it misses or a reversal it gets wrong is invisible from there on. The judgment calls (which position stands, whose words count, what is a decision at all) are where the effort pays. Every subagent it launches runs at high effort or above. It needs no exhaustive or multi-agent mode: what splitting large material needs is in Step 4.
+**Effort.** Run the full path at a very high reasoning effort, above the usual high setting. It runs once per piece of work, its record is the only thing later skills read, and a decision it misses or a reversal it gets wrong is invisible from there on. The judgment calls (which position stands, whose words count, what is a decision at all) are where the effort pays. Every subagent it launches runs at high effort or above. It needs no exhaustive or multi-agent mode: what splitting large material needs is in Step 4.
 
-*Operator note:* a skill cannot change the session's effort. Start the session for it at a very high effort level.
+*Operator note:* a skill cannot change the session's effort. Start the session for the full path at a very high effort level. The short path needs none.
+
+## Which Path
+
+**Know what is being brought in before touching anything.** The material is what the user names: a path, a folder, a file, text pasted into the chat, or what they say they want. When the user names nothing, or what they name could be more than one thing, look without changing anything for what it might be: a prototype's handoff folder, a folder of notes or mockups, files added recently that nothing links to. Leave out anything a PRD was already written from, and any folder under `source-material/` that holds feedback on work already written. Reply with what you found, one line each, saying where it is and what it appears to be. Ask which of them this is about, where the material is if it is none of them, or for the user to say here what they want built if nothing is written down yet. In the same message, ask whether anything else says what they want: other notes, an email, a recording, screens. Then wait for the answer. Nothing comes in on a guess: what comes in is committed and a PRD is written from it, so the wrong folder becomes the wrong requirements.
+
+Then sort it:
+
+| What the material is | Path |
+|---|---|
+| Raw, as listed under "When to Use", or any mix that includes raw material | The full path: everything from "What It Produces" on. Nothing in "The Short Path: A Brief" applies but its name check ("Name it"), which settles `{name}` before anything is copied. When the session was not started for it, tell the user in one line that the full path wants a session at very high effort ("Effort"), then carry on |
+| A statement of intent: a written brief, notes written for this, an email or two, what the user says in this chat, or a prototype handoff (a prototype with a document saying what it is for) | The short path |
+| Screens only: mockups, screenshots or a prototype, with nothing saying what it is for or why | Ask for the intent, below, then the short path |
+
+Raw material for work that already has a brief under `source-material/{name}/` takes the full path into that same folder. The brief stays as it is and is one of the record's sources. The screens beside it stay too, and the record's Reference Material names them, so the PRD written from the record still starts its mockups from them.
+
+**Screens without intent.** A prototype shows what to build. It does not say why, for whom, or which parts matter. Ask the user to say that in their own words, typed or dictated and as rough as they like: what they want and why, who it is for, what is wrong today, what the first version must get right, and what it is not. Several paragraphs is enough. Ask too whether anything already says it that they can point to: an email, a meeting transcript, notes. Wait for the answer, since the brief is made of it. What they point to is sorted by the table above like any other material. A statement of intent only a few lines long gets the same question once. A user who answers that there is no more has made that call, and the material still comes in: the brief you write then says in one line that the screens came with no statement of intent.
+
+## The Short Path: A Brief
+
+The short path puts what was handed over where the PRD is written from, and changes none of it. It uses nothing from the full path except what this section names: no `received/` folder, no reference-only notes, no record.
+
+```
+source-material/{name}/
+  {name}-brief.md     ← what the person wants and why, in their words
+  ...                 ← the prototype, mockups, screenshots and design sources, beside it
+```
+
+**Name it.** `{name}` is the work's name, as "What It Produces" defines it. A prototype handoff's own name is the first choice. Before using a name, list what already carries it, in the working tree and on every branch:
+
+```bash
+cd "$(git rev-parse --show-toplevel)" && { git fetch --all --quiet || echo "fetch failed: other branches may be out of date"; }
+find source-material/{name} -maxdepth 1 2>/dev/null; ls -d docs/prds/{name} docs/changes/{name} docs/initiatives/{name} docs/roadmaps/{name} 2>/dev/null
+git for-each-ref --format='%(refname:short)' refs/heads refs/remotes | while read -r ref; do
+  git ls-tree --name-only "$ref" "source-material/{name}/" "docs/prds/{name}/" "docs/changes/{name}/" "docs/initiatives/{name}/" "docs/roadmaps/{name}/" | sed "s|^|$ref: |"
+done
+```
+
+| What is listed | What it means |
+|---|---|
+| Nothing | The name is free |
+| A brief under `source-material/{name}/`, no requirements intake record, and no PRD, change or initiative directory | The same work. The new material joins that folder: a statement of intent as "Place it" says, raw material by the full path ("Which Path") |
+| A requirements intake record under `source-material/{name}/`, with or without a brief beside it, and no PRD, change or initiative directory | The same work, taken in by the full path. The new material is a new source for its record (Step 10); what the user says in chat is saved as a file under `received/` first |
+| A directory of that name under `docs/prds/`, `docs/changes/`, `docs/initiatives/` or the older `docs/roadmaps/`, or a `source-material/{name}/` with neither a brief nor a record | The name is taken. When the material is about the work that holds it (a revised prototype, a correction, an answer), stop: it is not intake, and goes where "When to Use" sends material about an existing PRD. When it is different work, choose another name, in place of a handoff's own name too. Ask the user when you cannot tell which |
+
+A match that only another branch holds is still a match. Say which branch holds it, and leave the choice of where the new material goes to the user. A `source-material/{name}/` that holds only the material you were asked to bring in is not a match: keep the name and place the material in that folder. The table takes a shared name to mean the same work; when the new material is plainly about something else, choose another name.
+
+**Place it.**
+
+- **The contents of a handoff folder go directly into `source-material/{name}/`**, not the folder itself.
+- **Move what is in the repository; copy what is outside it.** A tracked file moves with `git mv`, so there is one copy and its history follows. An untracked file inside the repository moves with a plain move. Material from outside the repository is copied, and the original stays where the person keeps it. This differs from the full path, where material already in the repository stays put, because a brief is found by its place and its name.
+- **Move only what exists to be handed over**: a prototype's handoff folder, a notes file written for this. A file the application runs stays where it is. After a move, search the repository for the old path and fix whatever pointed at it from outside what was handed over, such as a README or an index.
+- **Bring in what the user named and nothing around it.** Working notes, earlier versions and rejected options that sit beside a handoff stay where they are, because a later reader takes them for intent.
+- **The document that states the intent becomes the brief by its name alone.** Rename it to `{name}-brief.md` and change nothing inside it. The files that came with it keep their names, so its links to them still hold. A document that is not Markdown or plain text (a word-processor file, a PDF, a saved email) keeps its own name beside the brief instead, and you write the brief from its text as the next point says.
+- **Intent that is not one document, you write into a brief as given.** Start the file with `# Brief: {Title}` and, under it, the line `Source material for a PRD. Nothing here is a requirement until the PRD states it.` Several notes or emails go in one after another, each under a line saying who wrote it and when, and the files they came from are not brought in as well. What the user said in this chat goes in as they said it, under their name and the date, with only obvious dictation errors fixed. Add no requirement, fill no gap and do not summarize: the PRD is written from their words, and a tidied version carries your reading in place of theirs. Where screens came in, link each from a `**Screens:**` line under the heading.
+- **Material joining a brief already there.** A newer version of a file replaces it under the same name, and Git keeps the earlier one. A newer version of text that a brief you wrote holds, a correction the user makes in this chat included, replaces that text in the brief. Anything else comes in beside the brief as a file of its own, named for what it is and when. What the user adds in this chat goes at the end of a brief you wrote, under their name and the date, and into a file of its own beside a brief that came in as a document.
+- **Leave out what does not belong in a Git repository**, and **keep the application's tools away from the folder**: Step 2's list of what stays out, and the last point of Step 3.
+
+**Commit and stop.** Commit the folder as `docs({name}): bring in brief` (`pre-commit-validation`, "Who Commits"), with link fixes and tool exclusions in the same commit. Name the old paths of everything moved in that commit as well as the new folder: a commit limited to the new folder leaves the removals staged and the material in the repository twice. Do not start the PRD. The next step is `prd-writing-standards`, or `initiative-breakdown` when the brief fails the PRD-sized test in `initiative-breakdown` (Step 2), started by the user or by whatever runs the method for them.
+
+Tell the user in a few lines: what came in and where it is now, what moved and from where, what was left where it was or left out and why, that the commit is local until it is pushed, and the next step. When the current branch is not the repository's shared branch, say that too: a PRD started from the shared branch will not see the folder until this branch reaches it. If the opening did not have to ask, ask now whether anything else says what they want. It can join the folder until the PRD is started.
 
 ## What It Produces
+
+The rest of this skill is the full path, for raw material.
 
 Two different kinds of thing, kept apart so that nobody, person or AI, mistakes one for the other:
 
@@ -48,7 +110,7 @@ source-material/{name}/
       ...the code as received, its file names and layout unchanged
 ```
 
-`{name}` is a short kebab-case name for what is being built, never for the kind of source ("kickoff-transcripts"). When the PRD or initiative name is already known, use it, and keep the directory's name if the PRD is later named differently. Later skills write from the record; only refinement's research into open assumptions and its check of the PRD against its sources go behind it, to what was received.
+`{name}` is a short kebab-case name for what is being built, never for the kind of source ("kickoff-transcripts"). Before using one, run the name check ("The Short Path: A Brief", "Name it"): work that already has a brief or a record under that name gets this material in the same directory. When the PRD or initiative name is already known, use it, and keep the directory's name if the PRD is later named differently. Later skills write from the record; only refinement's research into open assumptions and its check of the PRD against its sources go behind it, to what was received.
 
 ## The Rule That Governs Everything: Quote, Don't Summarize
 
@@ -82,7 +144,7 @@ List every source before reading any of it closely: what it is, where it lives (
 
 List the people the material names, as far as it or the user can say: each one's name or speaker label as the sources give it, and their role and what they decide where that is known. Gaps are normal; mark them unknown rather than guessing. A transcript with no speaker names still has an order, and that is often enough (Step 6).
 
-Then ask the user, in one message, for what would help most (who the main stakeholders are, who owns which decisions, a speaker mapping when the user has one) and whether decisions live anywhere else: another thread, a meeting not yet transcribed, a chat channel. This is the only question the skill asks, and the PRD written from the record does not ask it again. Carry on without waiting for the answer; whatever arrives later is added as a new source or a correction to the list.
+Then ask the user, in one message, for what would help most (who the main stakeholders are, who owns which decisions, a speaker mapping when the user has one) and whether decisions live anywhere else: another thread, a meeting not yet transcribed, a chat channel. Leave out whatever "Which Path" already asked. This is the only question the full path asks, and the PRD written from the record does not ask it again. Carry on without waiting for the answer; whatever arrives later is added as a new source or a correction to the list.
 
 Across sources, dates decide the order. Use the date a statement was made, not the date a file was saved, wherever the source records it, and order an undated source by what it refers to or replies to. Some material has no usable date at all; record that, and do not assign one (Step 6 says what follows).
 
@@ -301,7 +363,7 @@ Then have the record reviewed with fresh eyes: `deliverable-review`, with the re
 
 ### Step 10: Commit and Hand Off
 
-Commit the record as `docs({name}): requirements intake` (`pre-commit-validation`, "Who Commits"), with any source brought in during Part 2. Raw material that arrives before the PRD is written goes through both parts again into the same directory and the same record (new sources, new or replaced positions, Changed Positions), committed as `docs({name}): requirements intake update`.
+Commit the record as `docs({name}): requirements intake` (`pre-commit-validation`, "Who Commits"), with any source brought in during Part 2. Material that arrives before the PRD is written, raw or not, goes through both parts again into the same directory and the same record (new sources, new or replaced positions, Changed Positions), committed as `docs({name}): requirements intake update`.
 
 The next skill is `initiative-breakdown` when the record fails the PRD-sized test in `initiative-breakdown` (Step 2), otherwise `prd-writing-standards`. Start it in a new chat with a `continuation-prompt` that points at the record: the next skill writes from the record, not from the pile, and a chat that has just read the pile has neither the room nor the distance to do that.
 
@@ -315,12 +377,12 @@ Tell the user in a few lines: how many sources were read and how many came in, h
 - **Never put a conflict or open point to the user or a stakeholder** from this skill. Record it and what would settle it.
 - **Never decide for the business.** Where the material does not settle something, the record says so; the PRD's 95% rule and assumptions take it from there.
 - **Few decisions can be the right outcome.** A pile with ten real decisions produces a record with ten, not forty padded ones.
-- **What comes in from outside is quarantined.** The stakeholders' raw words come in whole, code comes in as reference, and the rest of the pile is whittled down to what earns its place, whoever wrote it. All of it sits under `received/`, each file marked reference only, and nothing received is edited beyond that note.
-- **What the repository already holds stays where it is.** The record cites it by path.
+- **On the full path, what comes in from outside is quarantined.** The stakeholders' raw words come in whole, code comes in as reference, and the rest of the pile is whittled down to what earns its place, whoever wrote it. All of it sits under `received/`, each file marked reference only, and nothing received is edited beyond that note.
+- **On the full path, what the repository already holds stays where it is.** The record cites it by path.
 
 ## Relationship to Other Skills
 
-- `prd-writing-standards` and `initiative-breakdown` take the record as their input. When the record exists, they write from it, not from the raw material, and reach the sources only through it.
+- `prd-writing-standards` and `initiative-breakdown` take the brief or the record as their input. When the record exists, they write from it, not from the raw material, and reach the sources only through it.
 - `autonomous-prd-refinement` and `assumptions-document-writing` read the record as the stakeholders' own words: a decision recorded there is not asked again.
 - `assumptions-document-writing` is where a conflicting or unresolved item becomes an assumption, once the PRD is written; `autonomous-prd-refinement` researches it.
-- `using-the-enso-method` routes raw material here first.
+- `using-the-enso-method` routes raw material, and any request to bring material into `source-material/`, here first.
