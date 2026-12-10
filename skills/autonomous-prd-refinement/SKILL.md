@@ -64,7 +64,7 @@ Use this skill when:
 
 | Parameter | Default | Description |
 |---|---|---|
-| Round cap | 12 | Full and delta rounds together; research passes do not count. Reaching it stops the run and reports what is still open; it never ends the run silently |
+| Round cap | 12 | Full and delta rounds together; research passes do not count. Reaching it ends the run as a stopped run, without asking, and reports what is still open (Phase 4); it never ends the run silently |
 | Concurrent research | 3 | At most three `investigate-question` subagents in flight in a research pass |
 | Reviewers per round | 1 | One review sub-agent, plus the extra visual reviewers `deliverable-review` launches when a round has more than about 20 images to look at |
 | Writers per round | 1 | One fix sub-agent at a time, never two, so two writers never edit the same document |
@@ -86,7 +86,7 @@ Each round is a `deliverable-review` round, followed by fixing every finding it 
 | Delta | Any High or Medium | Delta |
 | Delta | Only Lows, or nothing | Full |
 
-In words: full rounds until one leaves no High to fix, then delta rounds until one leaves no Medium or High to fix, then a full round. If that full round has a Medium or High to fix, the loop goes back to delta rounds. **The run ends only on a full round with no Medium or High to fix.** A delta round sees only what the fixes touched, so it never ends the run.
+In words: full rounds until one leaves no High to fix, then delta rounds until one leaves no Medium or High to fix, then a full round. If that full round has a Medium or High to fix, the loop goes back to delta rounds. **The run finishes only on a full round with no Medium or High to fix.** A delta round sees only what the fixes touched, so it never finishes the run. A run that reaches the round cap first is stopped there (Phase 4).
 
 **Rejected and handed-off findings do not count.** The table reads the Highs and Mediums a round's writer fixed. A finding rejected with a reason (Phase 3), or handed off whole because only another session can fix it and nothing in this PRD changed ("Working Beside Other Sessions"), does not drive the loop. It is passed to every later reviewer, who may raise it again with evidence; rejected Mediums and Highs and handed-off findings are listed in the completion report and the commit body so the user can check them.
 
@@ -196,7 +196,7 @@ A PRD in an initiative is often refined while sessions for its neighbours are wr
 ```markdown
 # PRD Refinement State — {feature}
 
-Started: {date}   Round: {N}   Next round: {Full | Delta}   Delta rounds run: {yes | no}   Source check: {pending | done}   Round cap: {12, or as the user raised it}   Status: {In progress | Paused: reason}
+Started: {date}   Round: {N}   Next round: {Full | Delta}   Delta rounds run: {yes | no}   Source check: {pending | done}   Round cap: {12, or the number the user set}   Status: {In progress | Paused: reason}
 Branch: {branch}
 Delta base: {tree id of the documents as the last recorded review saw them}
 Last updated: {date time}
@@ -287,7 +287,7 @@ On a session-limit or context warning: finish the step in flight, update the sta
 
 **Pending feedback changes come first,** on a fresh start and on every resume. A `{name}-pending-feedback-changes.md` beside the PRD means a stakeholder round has changed what it must say: apply it with `assumptions-document-feedback`, which resumes from that file (its Step 4a, "Resuming"), commit that amendment on its own, then continue.
 
-1. **Check for a state file** beside the PRD. If one exists, read it and check Status first: a paused run waits for what its **Next action** names (a raised cap, an answer, access) until the user gives it. Otherwise confirm the documents still exist and continue from **Next action**.
+1. **Check for a state file** beside the PRD. If one exists, read it and check Status first: a paused run waits for what its **Next action** names (an answer, access) until the user gives it. Otherwise confirm the documents still exist and continue from **Next action**.
 2. **If starting fresh**, find the documents listed under Required Inputs and create the state file. Have one sub-agent read the PRD and its source material and return the intent, the decisions the sources settle, what the stakeholders have said about what they want asked and how questions should be researched, how the mockups render and the width their main users work at, and write them into the state file. The orchestrator does not read the full documents itself.
 3. **Confirm the repo state:** the branch, and which files other sessions have uncommitted changes in. Record the branch.
 4. **Confirm access:** a way to render the mockups, and read access to the systems facts come from. A finding that needs access the run lacks (a screen that cannot be rendered, a fact that cannot be checked) pauses the run (`Paused: needs {access}`) instead of returning every round.
@@ -330,10 +330,11 @@ The orchestrator plays `deliverable-review`'s main agent for its Steps 1–3: th
 Using the state file only:
 
 - **Finish** (Phase 5) after the fix step of a full round with no Medium or High to fix (rejected and handed-off ones do not count; The Loop).
-- **Stop at the round cap.** Set Status to `Paused: round cap`, keep the state file, and report the last round's Mediums and Highs, fixed but not yet re-reviewed, and the areas that kept producing findings. The user decides whether to continue; if they do, record the cap they set in the state file's header.
+- **Stop at the round cap.** Once the fix step of the round that reaches the cap is recorded, run Phase 5 as a stopped run. Do not pause, and do not ask whether to run more rounds.
 - **Pause and report** when a Blocking Open Question arises, when a passage that went back and forth cannot be settled from the sources, or when a finding needs access the run lacks.
-- **At every pause,** set **Next action** to what the run waits for (`await the user: raise the cap`, `answer {question}`, `grant {access}`), never to the next round.
-- **If the user says to stop** at any pause, run Phase 5 as a stopped run. The report's header reads `=== Autonomous PRD Refinement Stopped ===`, its Final round line gives the reason it stopped, its Next line says what is left, and the commit subject reads `PRD refinement stopped` in place of `PRD refinement complete`. The report and the commit body both list the open findings, the last round's Mediums and Highs fixed but not re-reviewed, and any blocking question.
+- **At every pause,** set **Next action** to what the run waits for (`answer {question}`, `grant {access}`), never to the next round.
+- **If the user says to stop** at any pause, run Phase 5 as a stopped run.
+- **A stopped run** is Phase 5 with these differences. The report's header reads `=== Autonomous PRD Refinement Stopped ===`, its Final round line gives the reason it stopped, and the commit subject reads `PRD refinement stopped` in place of `PRD refinement complete`. The report and the commit body both list the open findings, the last round's Mediums and Highs fixed but not re-reviewed, and any blocking question. Its Next line says what is left. At the round cap that is the completed run's Next line, the user's review and then the technical design, and the report also names the areas that kept producing findings.
 - **Otherwise** start the next round at Phase 2.
 
 ### Phase 5: Completion
@@ -377,11 +378,11 @@ After the report, give the `continuation-prompt` for the technical design, unles
 - Keep the state file current after every step; resume from it, never restart
 - Keep the PRD readable for the person who signs it off: sharpen a rule, split it or give its cases a table, rather than add a clause
 - Write every decision settled at 95% or more into the PRD, and declare every business decision below 95% as an assumption with `assumptions-document-writing`, whoever made it
-- Stop at the round cap and say what is still open
+- Stop at the round cap without asking, and say what is still open
 
 ### DO NOT
 
-- End the run on a delta round, or on a full round that had a Medium or High to fix, even once it is fixed, unless the user says to stop
+- End the run on a delta round, or on a full round that had a Medium or High to fix, even once it is fixed, unless the round cap is reached or the user says to stop
 - Re-rate a finding to end the loop sooner; fix it at the reviewer's rating, and reject only a finding that is wrong
 - Grow a criterion one clause per case, or spell out a case a rule the PRD already states settles
 - Hold a business decision only in the state file, or tell a reviewer to treat one as settled, without its citation or assumption ID
