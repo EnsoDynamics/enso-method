@@ -90,7 +90,7 @@ Things that fail the test, even when they are true and interesting:
 - Infrastructure hygiene, hardening, or audit findings across the fleet
 - "Would it be better if…" redesigns of contracts the documents already settle
 - Questions answerable in two minutes by reading the code — answer those during discovery and never raise them
-- Questions whose answer would create an obligation no PRD statement implies. Refinement never adds scope. A question passes when its answer narrows or makes precise something the PRD already requires (which records, what format, what happens when a required step fails). A gap the feature cannot work without goes to the design's Open Questions, not to **Noticed, out of scope**
+- Questions whose answer would create an obligation no PRD statement implies. Refinement never adds scope on its own authority. A question passes when its answer narrows or makes precise something the PRD already requires (which records, what format, what happens when a required step fails). A gap the feature cannot work without is the one exception: it enters the Questions table as a Business question (should the PRD take on the obligation that closes it?), not **Noticed, out of scope**
 - Under the **Salvage** posture (below), questions about how existing code behaves in cases the PRD does not call for
 
 When an investigation trips over something out of scope, write one line under **Noticed, out of scope** in the state file and move on. Do not investigate it, do not write a script for it, do not fold it into the documents. Those lines are the user's to act on later.
@@ -118,7 +118,7 @@ An area can be mixed; record it per component ("Salvage for the retry worker; Pr
 
 **Location:** alongside the PRD — `{feature}-design-refinement-state.md` in its directory, under `docs/prds/` or `docs/changes/`.
 
-**Lifecycle:** created in Phase 1, updated after every question, committed with the documents at each pass checkpoint, and **deleted in Phase 7** when the run completes. It is scaffolding, not a deliverable.
+**Lifecycle:** created in Phase 1, updated after every question, committed with the documents at each pass checkpoint, and **deleted in Phase 7** when the run completes. Phase 8 creates a short one again only when it finds a disagreement, and Phase 9 deletes it. It is scaffolding, not a deliverable.
 
 **Editing rule:** update rows and counts in place. Never regenerate the whole file from memory — that is how status gets silently lost.
 
@@ -199,8 +199,9 @@ The orchestrator stays thin. It reads the state file, decides what to do next, l
 | Conformance | One subagent per pass | Issues found and fixed — a short list |
 | Growth check (only when the PRD's growth trips it) | One subagent, which edits nothing; then the fold writer | Each added passage that is a new obligation, decision history or a code-level decision |
 | Convergence, checkpoint | Orchestrator | — |
-| Consolidation (last, once) | One writer subagent per document, one at a time within a document | Repeats replaced, deletions by category, disagreements raised, words before and after |
+| Consolidation (last, once) | One writer subagent per document, one at a time within a document | Repeats replaced, deletions by category, disagreements found, words before and after |
 | Consolidation check | One subagent | Pass or the hunks that failed, each with its reason |
+| Settle disagreements (Phase 9, only when consolidation found any) | Investigation and writer subagents, as in Phase 3 | As in Phase 3 |
 
 Subagents return distilled results, not transcripts. If a subagent's result would run past a page, it is doing too much per call — split the work.
 
@@ -222,7 +223,7 @@ If a subagent fails, retry once. If it fails again:
 - **Growth check:** leave the growth baseline as it is and note the skip in the state file. The next checkpoint, or Phase 7, runs it; if it has still not run at completion, say so in the completion report.
 - **Final verification:** report the documents as not verified; do not mark them ready.
 - **Consolidation writer:** leave that document as the completion commit has it and say so in the consolidation summary.
-- **Consolidation check:** do not stage the consolidation; report it as unchecked.
+- **Consolidation check:** do not stage the consolidation and do not start Phase 9; report it as unchecked, and leave any Phase 8 state file with **Next action** saying to rerun the check.
 
 Never let one failure end a pass.
 
@@ -239,7 +240,7 @@ If a session-limit or context warning appears: finish the in-flight question, up
 1. **Check for a state file** at the expected location. If present, read it, confirm the documents still exist, and continue from **Next action**. Do not restart from discovery unless the state file says the current pass is complete.
 2. **If starting fresh**, locate all requirements documents — PRD, technical design, assumptions (if any), and supporting materials the documents reference — and create the state file from the template. Record the paths, the PRD's growth baseline (`wc -w`, and `git hash-object -w {PRD}`, which keeps the file as it stands, committed or not), and the existing code posture; do not read full contents here (search the PRD and design for a stated posture rather than reading them whole).
 3. **Verify environment access** — databases, APIs, infrastructure, whatever investigation may need. Record limitations up front under Blockers rather than discovering them mid-pass.
-4. **Confirm the repo state** — the documents' branch, and that the tree is clean apart from the requirements documents and state file. Record the branch in the state file.
+4. **Confirm the repo state** — the documents' branch, and that the tree is clean apart from the requirements documents, the state file and the exploration scripts it lists. Record the branch in the state file.
 
 ### Phase 2: Discovery (once per pass)
 
@@ -268,7 +269,7 @@ The orchestrator takes the top **Questions per pass** into this pass, marks the 
 
 Record the counts under **Register re-sort** in the state file.
 
-**Questions carried from a prior pass** (Deferred, or Blocked with the blocker cleared) come first in the ranking. Draining the backlog beats surfacing new questions.
+**Questions carried from a prior pass** (Pending, Deferred, or Blocked with the blocker cleared) come first in the ranking. In pass 1, each entry in the design's Open Questions section, left there by the draft or the review, enters the Questions table as a Pending question; when it is resolved, dispositioned or dropped, the writer removes the entry. Draining the backlog beats surfacing new questions.
 
 ### Phase 3: Resolve, One Question at a Time
 
@@ -287,7 +288,7 @@ Do not batch steps 3–4 for later. The pass's value is only as safe as the last
 - **Technical, confidence < 90%:** mark Deferred for another pass, with the improved answer and evidence in **Question notes**. Never park a technical question in the business sections of the assumptions document to make the counts look clean. If a technical question is deferred in two consecutive passes at unchanged confidence, investigation has hit its ceiling, and what ends it depends on its kind (`assumptions-document-writing`, "Sort Every Entry by What Would Settle It"). A **build choice** is recorded in the Technical Design as an explicit design decision with rationale, the alternative it beat and the evidence gap stated, and marked Resolved by decision: an engineer must choose, and the design is where that choice belongs. A **fact** whose source investigation could not reach is written as a technical assumption, naming the blocker and what would settle it, and marked Assumption.
 - **Business, ≥ 95%, whatever the impact:** fold the decision into the PRD.
 - **Business, < 95%:** write it as an assumption stating the best-supported implementable answer, following `assumptions-document-writing` — plain-language proposed answer in the business's own terms, what their answer changes, why we believe it, confidence, Impact by that skill's definition rather than the question's own rating, confirm-or-correct format. Technical detail the stakeholder cannot judge goes in the Technical Design, not the assumption. Proceed on that basis; stakeholder validation is asynchronous and is not a reason to pause. Use a Blocking Open Question only for the rare case that skill defines.
-- **Blocked:** record what is needed. If three or more questions share one blocker, pause and report rather than continuing degraded. A blocked fact still blocked at completion becomes a technical assumption naming the blocker; a blocked question is never left only in the state file, which completion deletes.
+- **Blocked:** record what is needed. If three or more questions share one blocker, pause and report rather than continuing degraded. A question still blocked at completion is settled there: a build choice becomes a design decision with the evidence gap stated, a fact a technical assumption naming the blocker, a business question an assumption at its best-supported answer. A blocked question is never left only in the state file, which completion deletes.
 - **Reframed:** the investigation showed the question was wrong. Mark the original Dropped (reason: reframed) and add the reframed question as a new Pending row noting its origin; it competes for a slot in the next pass on its own merits. An entry in the assumptions register keeps its ID and is restated.
 
 Whenever a fold changes what the PRD says a screen shows, at any confidence, the writer redraws every mockup state it changes in the same fold (`prd-writing-standards`, "Mockups Show What the Criteria Require").
@@ -316,12 +317,12 @@ Conformance also confirms that the Technical Design's Open Questions section, an
 
 1. Update the Passes table and **Next action** in the state file.
 2. **Run the growth check when the PRD (`wc -w`) has grown by more than a quarter and more than 500 words since the growth baseline.** The run does not pause for it. Launch one subagent with the scope gate, the state file and the PRD's diff against the baseline blob (`git diff {blob} -- {PRD}`; if the blob is gone, against the PRD at the parent of the run's first `design refinement pass` commit). It edits nothing. It reads every added passage and returns each one that is:
-   - **A new obligation:** one no statement in the baseline PRD implies, marked when the feature cannot work without it. A `Replaces:` line, and a statement that settles a question the conflict check raised, are never one.
+   - **A new obligation:** one no statement in the baseline PRD implies, marked when the feature cannot work without it. A `Replaces:` line, and a statement that settles a question the conflict check raised or a Business question the scope gate let in (a gap the feature cannot work without), are never one.
    - **Decision history.**
    - **A code-level decision.**
 
-   Every other added passage stays. A writer, serialized with the folds, takes each new obligation out of the PRD and out of whatever in the design, the assumptions and the mockups rests only on it, removes the decision history (git keeps it), and moves each code-level decision to the Technical Design. For an obligation marked as one the feature cannot work without, the writer adds an entry to the design's Open Questions (the scope gate); for every other, the orchestrator writes one line under **Noticed, out of scope**. Add each criterion the writer changed under **Changed after pass 1**, and reset the growth baseline to the PRD as it now stands.
-3. Commit the requirements documents (including any mockups a fold redrew) and the state file — only those files; exploration scripts are the user's to stage — as `docs({feature}): design refinement pass {N} — {one-line summary}`, with a body naming what changed. This is the default; the user's instructions override it (`pre-commit-validation`, "Who Commits"), and then the files are staged and the message presented. Committing at the pass boundary is what protects the work from other sessions' git operations in the same checkout. It never pushes.
+   Every other added passage stays. A writer, serialized with the folds, takes each new obligation out of the PRD and out of whatever in the design, the assumptions and the mockups rests only on it, removes the decision history (git keeps it), and moves each code-level decision to the Technical Design. For an obligation marked as one the feature cannot work without, the orchestrator adds a Business question to the Questions table (the scope gate); for every other, the orchestrator writes one line under **Noticed, out of scope**. Add each criterion the writer changed under **Changed after pass 1**, and reset the growth baseline to the PRD as it now stands.
+3. Settle this pass's exploration scripts (see "Exploration Scripts": keep or delete each one). Commit the requirements documents (including any mockups a fold redrew), the state file and the kept scripts — only those files — as `docs({feature}): design refinement pass {N} — {one-line summary}`, with a body naming what changed. This is the default; the user's instructions override it (`pre-commit-validation`, "Who Commits"), and then the files are staged and the message presented. Committing at the pass boundary is what protects the work from other sessions' git operations in the same checkout. It never pushes.
 4. Output the checkpoint summary:
 
 ```
@@ -329,7 +330,7 @@ Conformance also confirms that the Technical Design's Open Questions section, an
 Surfaced (new) {S} · taken {T} · resolved {R} · assumptions {A} · deferred {D} · blocked {B} · dropped {X}
 Documents: PRD +{n}/-{m} ({start} → {now} words) · TD +{n}/-{m} ({now} words) · Assumptions +{n}/-{m} ({k} entries)
 PRD growth check: {not triggered | {w} words added since the baseline: {t} obligations taken out, {h} passages of history removed, {c} decisions moved to the design | not run: {reason}}
-Exploration scripts this pass: {list or none} (not staged — yours to add)
+Exploration scripts this pass: {kept and committed, or none} · deleted {n}
 Out of scope noticed: {count} (see state file)
 Blockers: {list or none}
 Committed: {short hash} (or: staged, message follows, when the user said not to commit)
@@ -340,7 +341,7 @@ Next: {pass N+1 | final verification | paused: reason}
 
 Using the state file's counts only:
 
-- **Stop and go to Phase 7** when the pass's discovery surfaced fewer than **Discovery yield stop** new questions below the threshold and no Deferred questions remain, or when **Maximum passes** is reached.
+- **Stop and go to Phase 7** when the pass's discovery surfaced fewer than **Discovery yield stop** new questions below the threshold and no Pending or Deferred questions remain, or when **Maximum passes** is reached.
 - **Otherwise start the next pass** at Phase 2.
 
 An implementable business assumption written to standard counts as dispositioned. It is not unresolved merely because stakeholder validation is still pending.
@@ -356,10 +357,10 @@ The ordinary count of business assumptions awaiting validation is never a reason
 
 1. **The growth check** when its threshold is tripped (Phase 5, step 2), then the **final conformance pass** (as Phase 4).
 2. **Re-run the conflict check for the criteria listed under Changed after pass 1.** An empty list counts as a check that ran. Fold or raise its findings as in pass 1; a raised question goes to Phase 3 like the final verification's. Record the result under **Conflict check**.
-3. **Final verification** — one more `implementation-readiness-check` subagent, scope-gated, against the finished documents. If it surfaces new questions below the threshold and passes remain, treat them as a new pass and go to Phase 3. If the maximum is reached with questions still below threshold, report `Maximum passes reached` and mark the documents not ready. Never label that result `Converged`.
+3. **Final verification** — one more `implementation-readiness-check` subagent, scope-gated, against the finished documents. Its questions join every row the state file still holds as Pending or Deferred, and every entry left in the design's Open Questions section: reaching the pass limit is the only way a question survives refinement. If any of them are below the threshold and passes remain, treat them as a new pass and go to Phase 3. If the maximum is reached with any still below threshold, report `Maximum passes reached` and mark the documents not ready. Never label that result `Converged`. A writer puts each one in the design's Open Questions, opening with `Left open: refinement reached its limit of {N} passes before research settled this.`, then the best answer so far, its confidence and what was checked.
 4. **Write the completion report** (below) from the state file, while it still exists.
 5. **Delete the state file.** The questions that mattered are in the documents; the rest is in the report.
-6. **Final commit** — commit the requirements documents and the state-file deletion as `docs({feature}): design refinement complete — {passes} passes, {questions} questions`, under the same default as Phase 5. Put the **Noticed, out of scope** lines in the message body — once the state file is gone, the commit is their only durable home. Put the conflict check's result in the body too, as one line starting `Conflict check:` (`Conflict check: 3 earlier criteria replaced, 1 raised as a question`, or `Conflict check: no earlier criteria changed`): `implement-from-requirements` reads that line to narrow its own check. Write the line only when both checks ran.
+6. **Final commit** — settle any exploration scripts still uncommitted (keep or delete), then commit the requirements documents, the kept scripts and the state-file deletion as `docs({feature}): design refinement complete — {passes} passes, {questions} questions`, under the same default as Phase 5. Put the **Noticed, out of scope** lines in the message body — once the state file is gone, the commit is their only durable home. Put the conflict check's result in the body too, as one line starting `Conflict check:` (`Conflict check: 3 earlier criteria replaced, 1 raised as a question`, or `Conflict check: no earlier criteria changed`): `implement-from-requirements` reads that line to narrow its own check. Write the line only when both checks ran.
 7. **Output the completion report:**
 
 ```
@@ -376,7 +377,7 @@ Document updates:
 - Assumptions: {n} entries added or amended
 - Mockups: {screens redrawn, or none}
 
-Exploration scripts: {list, or none}
+Exploration scripts kept: {list, or none}
 Out of scope, noticed and not acted on: {list from the state file}
 
 Conflict check: {n earlier criteria replaced, q raised as questions | no earlier criteria changed | not run: reason}
@@ -392,12 +393,12 @@ Next: consolidation (Phase 8), once this commit lands
 Recommended next steps:
 1. Review assumptions awaiting business validation
 2. Address blockers or final-verification items
-3. When requirements are ready, after consolidation refresh `technical-design-overview` and prepare `stakeholder-review-package` unless declined, then run `phase-split` to size and plan the work without implementing
+3. When requirements are ready, after consolidation (and Phase 9, when it runs) refresh `technical-design-overview` and prepare `stakeholder-review-package` unless declined, then run `phase-split` to size and plan the work without implementing
 ```
 
-### Phase 8: Consolidation (the last refinement step, after the completion commit)
+### Phase 8: Consolidation (after the completion commit)
 
-Refinement folds each answer where it is needed, so after several passes the same rule is often stated in several places. This pass removes those repeats. It is the last refinement pass, it runs once, and it runs whatever the final status.
+Refinement folds each answer where it is needed, so after several passes the same rule is often stated in several places. This pass removes those repeats. It runs once, after the last pass, whatever the final status.
 
 **It starts from a commit.** The completion commit is its baseline, so the pass's whole effect is one diff the user can review and one revert. A session that may not commit stops after Phase 7 and runs this phase as soon as the user's commit lands. Never run it on uncommitted refinement work.
 
@@ -408,7 +409,7 @@ Refinement folds each answer where it is needed, so after several passes the sam
 
 **It never rewords.** No summarizing, paraphrasing, tightening, or merging sentences into shorter ones. Every sentence that stays reads exactly as it did, except where a pointer replaces a repeated clause. The precision the passes built lives in the exact wording, and shorter wording is how it gets lost.
 
-**Two statements that disagree are not repeats.** Leave both and add the disagreement to the design's Open Questions; choosing between them is design work.
+**Two statements that disagree are not repeats.** The writer leaves both as they are and reports the disagreement; consolidation never chooses between them. The orchestrator records each one at once as a Pending question in a state file, created from the template at the first disagreement with Status `Consolidating`, its documents, branch and posture filled in, and **Next action** naming the documents still to consolidate, then the check, then Phase 9.
 
 **The PRD and the design stay separate.** The PRD says what is being built and why; the design says how. Consolidation never moves text from one into the other. A rule both state belongs to the PRD: its wording stays there, and the design points to the criterion and keeps only how the rule is built. Stakeholders read the PRD and assumptions document on their own, so neither ever gains a pointer into the design. Repeats within the PRD consolidate under the same rules. Criteria labels, `Replaces:` and `Superseded by:` lines and assumption IDs are already pointers and stay. The design's criteria coverage table stays too: its test definitions say what each test proves, which is not a repeat of the rule.
 
@@ -423,9 +424,15 @@ A failed hunk is put back as the completion commit has it; the check never rewri
 
 If the session ends mid-pass, the edits already made stay. Resume with the documents not yet done, then run the check, which compares everything with the completion commit.
 
-**Finish** by committing the documents, under the same default as Phase 5, as `docs({feature}): consolidate repeats after design refinement — design {before} → {after} words`, with a body giving each document's words before and after, the number of repeats replaced, the deletions by category, any disagreements added to Open Questions, and the check's result.
+**Finish** by committing the documents, and the state file when there is one, under the same default as Phase 5, as `docs({feature}): consolidate repeats after design refinement — design {before} → {after} words`, with a body giving each document's words before and after, the number of repeats replaced, the deletions by category, each disagreement found (both statements and where they are), and the check's result.
 
-When the requirements are ready, run `technical-design-overview` after the consolidation commit to create or refresh the design's overview from the final design. Then invoke `stakeholder-review-package` to create or refresh the HTML from the final sources, unless the user declined it. Do not wait to be asked; sharing and stakeholder feedback remain optional, and the package skill's existing delivery rules apply. Then hand off to `phase-split`.
+### Phase 9: Settle Consolidation's Disagreements (only when Phase 8 found any)
+
+Each Pending row in the state file Phase 8 created goes through Phase 3, with Interruption Recovery as in any pass, but no further pass follows. A technical question still below 90% takes the ceiling disposition at once (Phase 3, Disposition rules: a build choice becomes a design decision, a fact a technical assumption). A Blocked one is settled as at completion (Phase 3, Disposition rules, Blocked). A Reframed one is settled as its reframed question in this phase. The fold replaces the losing statement, so the documents say one thing; none goes to Open Questions.
+
+Then delete the state file and commit the documents, any kept exploration scripts and the deletion, under the same default as Phase 5, as `docs({feature}): settle {n} disagreements consolidation found`, the body naming each and how it was settled.
+
+When the requirements are ready, run `technical-design-overview` after the last refinement commit (Phase 9's, or Phase 8's when no disagreement was found) to create or refresh the design's overview from the final design. Then invoke `stakeholder-review-package` to create or refresh the HTML from the final sources, unless the user declined it. Do not wait to be asked; sharing and stakeholder feedback remain optional, and the package skill's existing delivery rules apply. Then hand off to `phase-split`.
 
 ---
 
@@ -440,6 +447,8 @@ Investigation subagents create scripts in **`scripts/exploration/`** at the proj
 - **Limit result sets** — TOP/LIMIT clauses
 
 A script is warranted only when the question is in scope and a one-off read cannot answer it. Scripts written to audit systems outside the feature's scope are a sign the scope gate was skipped.
+
+A script prints its results or writes them to a temporary directory, never into the repository. At each commit point the orchestrator settles every script the run created: one the build could rerun to check what its answer rests on is kept and committed with the documents; a pure one-off is deleted.
 
 ---
 
@@ -456,7 +465,7 @@ A script is warranted only when the question is in scope and a one-off read cann
 - Document evidence and sources for findings
 - Stop cleanly on a session-limit warning with the state file updated
 - Delete the state file at completion
-- Finish refinement with the consolidation pass, on top of the completion commit (Phase 8), then prepare the stakeholder package when ready before handing off to phase planning
+- Finish refinement with the consolidation pass, on top of the completion commit (Phase 8), and settle any disagreement it found (Phase 9), then prepare the stakeholder package when ready before handing off to phase planning
 
 ### DO NOT
 
@@ -474,7 +483,9 @@ A script is warranted only when the question is in scope and a one-off read cann
 - Continue past the maximum number of passes
 - Pause merely because business assumptions await asynchronous validation
 - Report completion when the final verification surfaced unresolved work
-- Commit anything but the requirements documents and state file, or push (`pre-commit-validation`, "Who Commits")
+- Commit anything but the requirements documents, the state file and the exploration scripts it keeps, or push (`pre-commit-validation`, "Who Commits")
+- Leave an exploration script uncommitted at a commit point: keep and commit it, or delete it
+- End with a question in the design's Open Questions for any reason but the pass limit (Phase 7, step 3)
 - Embed client-specific references (credential paths, private repo names) — those belong in your house engineering standards (`docs/enso-method-setup-guide.md`, "Plugging in your house engineering standards")
 
 ---
@@ -506,7 +517,7 @@ State file:   (none — fresh run)
 ### Pass 1
 
 - **Discovery** surfaces 23 candidates after the scope gate; the top 12 by impact and uncertainty are taken, 11 marked Deferred.
-- **Resolve**, three at a time. Q1 (notification preference codes in the source system): subagent writes a read-only query, finds 12 codes mapping to 5 delivery channels, 55% → 98%, folded into the Technical Design's mapping section — state file updated before Q4 starts. Q2 (include deactivated accounts?): a meeting note says "import everything for audit trail", 40% → 80%, written as assumption DATA-001. Q7 is pure business judgment: written as an assumption at the best-supported answer. Q9 is blocked on database access; recorded. While investigating Q5, the subagent notices an unrelated retry bug in the sync job — one line under **Noticed, out of scope**, no investigation.
+- **Resolve**, three at a time. Q1 (notification preference codes in the source system): subagent writes a read-only query, finds 12 codes mapping to 5 delivery channels, 55% → 98% (the script is worth rerunning, so it is kept), folded into the Technical Design's mapping section — state file updated before Q4 starts. Q2 (include deactivated accounts?): a meeting note says "import everything for audit trail", 40% → 80%, written as assumption DATA-001. Q7 is pure business judgment: written as an assumption at the best-supported answer. Q9 is blocked on database access; recorded. While investigating Q5, the subagent notices an unrelated retry bug in the sync job — one line under **Noticed, out of scope**, no investigation.
 
 *The session ends here on a usage limit, mid-Q11.*
 
@@ -514,7 +525,7 @@ State file:   (none — fresh run)
 
 - Phase 1 finds the state file: Q11 is Investigating, **Next action** says "re-run Q11, then Q12, then conformance." Q11 is re-run — the only cost of the interruption, because Q10 had already been folded.
 - **Conformance** moves one API rate-limit detail from the assumption into the Technical Design; fixes a missing confidence line.
-- **Checkpoint**: documents and state file committed as `docs(user notifications): design refinement pass 1 — preference mapping, deactivated-account policy, 9 of 12 resolved`.
+- **Checkpoint**: documents, state file and Q1's script committed as `docs(user notifications): design refinement pass 1 — preference mapping, deactivated-account policy, 9 of 12 resolved`.
 
 ### Pass 2
 
