@@ -131,6 +131,8 @@ Users name their inputs anything ("Product Brief", "context package", `notes.md`
 
 **When the input is an oversized draft PRD** (the size check in `prd-writing-standards` tripped mid-draft): the draft becomes the initiative brief. Move it out of `docs/prds/`, and remove its now-empty PRD directory, since it was never one PRD. Its acceptance criteria stay in the brief as source material for the planned PRDs. This is for a draft that belongs to no initiative. A planned PRD that outgrows the band while it is being written is re-cut inside its own initiative instead ("Re-cutting a planned PRD", in Keeping the Initiative Current), never made a new one.
 
+Whatever the input, the folder under `source-material/` the initiative is written from carries the initiative's name, including the folder an oversized draft PRD was written from. When it is named differently, rename it to `{name}` in place, in the commit that writes the initiative brief, as `prd-writing-standards` ("Naming Convention") renames one for a PRD. Renaming is not the move items 3 and 4 describe: the folder stays in `source-material/`.
+
 ### Step 4: Find the Seams
 
 The guiding principle is `phase-split`'s, one level up: **cut vertically.** Every planned PRD cuts through whatever layers it needs (desktop, backend, storage, interface) and finishes with something that can be promoted to production. A PRD that is one layer ("all the infrastructure", "the data model") ships nothing and cannot be judged on its own.

@@ -111,7 +111,7 @@ source-material/{name}/
       ...the code as received, its file names and layout unchanged
 ```
 
-`{name}` is a short kebab-case name for what is being built, never for the kind of source ("kickoff-transcripts"). Before using one, run the name check ("The Short Path: A Brief", "Name it"): work that already has a brief or a record under that name gets this material in the same directory. When the PRD or initiative name is already known, use it, and keep the directory's name if the PRD is later named differently. Later skills write from the record; only refinement's research into open assumptions and its check of the PRD against its sources go behind it, to what was received.
+`{name}` is a short kebab-case name for what is being built, never for the kind of source ("kickoff-transcripts"). Before using one, run the name check ("The Short Path: A Brief", "Name it"): work that already has a brief or a record under that name gets this material in the same directory. When the PRD or initiative name is already known, use it. When the PRD or initiative later gets another name, the session that writes that document renames this directory to match (`prd-writing-standards`, "Naming Convention"). Later skills write from the record; only refinement's research into open assumptions and its check of the PRD against its sources go behind it, to what was received.
 
 ## The Rule That Governs Everything: Quote, Don't Summarize
 
