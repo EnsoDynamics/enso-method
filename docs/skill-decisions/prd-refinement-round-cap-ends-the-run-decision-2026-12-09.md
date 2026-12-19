@@ -38,3 +38,17 @@ After about round 4 the rate is flat: roughly one Medium and four or five Lows a
 - **More rounds after a cap stop need no special path.** Running the skill again starts a fresh run on the refined PRD.
 - **The other pauses stay:** a blocking question, a passage that cannot be settled from the sources, missing access, a failed sub-agent, a session limit. Each waits on something only a person can supply.
 - **`autonomous-design-refinement` is unchanged.** Its maximum of 8 passes already ends the run with a commit and a `Maximum passes reached` status. Of 14 runs on hand, none went past 7.
+
+## Revised 2026-12-18: delta rounds report and fix Highs and Mediums only
+
+Option 4 above is now done in part. A delta round's reviewer reports only Highs and Mediums, and a delta round that finds none launches no writer. Full rounds still report and fix every Low, and every run still ends on a full round, so a Low left out of a delta round is read again fresh.
+
+The evidence that was missing on 2026-12-09 came from tracing 13 runs through their sub-agents' reports:
+
+- **Most of what delta rounds fixed was Lows.** About five Lows to each Medium, and about 20 delta rounds found nothing above Low and still ran a writer.
+- **Lows were not cheap.** In the longest run a writer with only Lows to fix took 5 minutes, about half of a delta round's usual fix step.
+- **Low fixes added whole rounds.** That run's reviewers named the fix behind each new Medium. Of 16 found in delta rounds, 10 came from a Medium's fix, 3 from a Low's, 1 from both and 2 from fixes to notes on the assumptions register. Two rounds had no Medium but the one a Low's fix caused.
+
+The same figures answer the guess in option 4: Low fixes are not the main reason the rate stays flat. Most new Mediums come from the fix to an earlier Medium. This change saves the time spent on Lows and the rounds their fixes add; it does not make a long run converge.
+
+Not changed: the stopping rule, the round cap of 12, the research pass before each full round, and reviewers at high effort. `deliverable-review`'s "Delta Rounds" is not edited; the narrowing is an instruction this skill gives its delta reviewer. It revises "Lows are fixed every round" in `autonomous-prd-refinement-decision-2026-10-12.md`.

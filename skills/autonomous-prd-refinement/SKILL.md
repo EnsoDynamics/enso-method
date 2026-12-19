@@ -75,7 +75,7 @@ Use this skill when:
 
 ## The Loop
 
-Each round is a `deliverable-review` round, followed by fixing every finding it reports, Lows included. Only the Highs and Mediums it fixed decide what comes next; a rejected one, or one handed off whole, does not count (below):
+Each round is a `deliverable-review` round, followed by fixing every finding it reports, Lows included. A delta round reports Highs and Mediums only, and a Low its reviewer reports anyway is not recorded; Lows are reported and fixed in full rounds, which read everything fresh. Only the Highs and Mediums a round fixed decide what comes next; a rejected one, or one handed off whole, does not count (below):
 
 | The round was | It fixed | Next round |
 |---|---|---|
@@ -84,7 +84,7 @@ Each round is a `deliverable-review` round, followed by fixing every finding it 
 | Full, after delta rounds | Any High or Medium | Delta |
 | Full, at any point | Only Lows, or nothing | None: finish |
 | Delta | Any High or Medium | Delta |
-| Delta | Only Lows, or nothing | Full |
+| Delta | No High or Medium | Full |
 
 In words: full rounds until one leaves no High to fix, then delta rounds until one leaves no Medium or High to fix, then a full round. If that full round has a Medium or High to fix, the loop goes back to delta rounds. **The run finishes only on a full round with no Medium or High to fix.** A delta round sees only what the fixes touched, so it never finishes the run. A run that reaches the round cap first is stopped there (Phase 4).
 
@@ -309,7 +309,7 @@ The orchestrator plays `deliverable-review`'s main agent for its Steps 1–3: th
    - rejected findings with their reasons, to raise again only with evidence the reason is wrong
    - the flipped passages and rulings, each with what settles it, and agreed and pending seam wording from Hand-offs
    - that this run has no conflict check: earlier criteria elsewhere in the repo that this PRD changes are not searched for (`autonomous-design-refinement` does that once the design exists)
-   - for a delta round: the previous round's findings and what was changed for each or, for a rejected one, the reason, from the Findings table, and the diff from step 2
+   - for a delta round: the previous round's findings and what was changed for each or, for a rejected one, the reason, from the Findings table, and the diff from step 2; and that it reports Highs and Mediums only, leaving out anything it would rate Low
    - that mockups are design references, how they render and the main users' width, and, for a delta round, which screens' content changed
    - for a full round, `deliverable-review` Step 6's question: does the deliverable, as it stands, accomplish the intent? A gap is a finding, rated like any other
    - for a full round, four more questions, with the criteria-word figures from the Rounds table: can the person who signs the PRD off read each criterion once and say what it checks ("Keep It Readable")? Does any assumption's chosen answer now look wrong, given what the run has learned? Is any entry in the register's business sections not a business question, but a build choice, a fact research could settle, or a question with only one sensible answer (`assumptions-document-writing`, "Sort Every Entry by What Would Settle It")? And does the deliverable make any business decision that is neither settled at 95% or more from the source material nor declared as an assumption? Each is a finding, rated like any other
@@ -319,6 +319,8 @@ The orchestrator plays `deliverable-review`'s main agent for its Steps 1–3: th
 4. **Record the findings** in the state file: a Rounds row with the round and its kind, each new finding in the Findings table as Open, the facts the reviewer verified added to Facts, and the snapshot from step 1 as the **Delta base**.
 
 ### Phase 3: Fix
+
+**When a delta round reported no High or Medium,** launch no writer: go to step 3 and record the round with zero counts, then step 4.
 
 1. **Launch one writer** with the open findings, the documents, the Facts table, the Scope Gate, the flipped passages and rulings, the agreed and pending seam wording from Hand-offs, the rules in "Working Beside Other Sessions", the previous round's fixes (so it can see a passage flipping back), and the instruction to fix by `deliverable-review` Step 5: each visual fixed in its own medium, a propagation sweep for every term, figure, name or rule a fix changed, and a check of each sentence a fix adds against its neighbours. Fixes follow `prd-writing-standards` and, for assumptions, `assumptions-document-writing`, and keep the PRD readable ("Keep It Readable"). The writer returns, beyond its fixes, what settles each Medium or High it fixed ("The Scope Gate") and the words in the acceptance criteria after its fixes.
 2. **The writer fixes every finding, Lows included, rejects it with a reason, or hands it off when only another session can fix it.** A finding is rejected only when the governing text, a fact, a stakeholder's ruling or the scope gate shows it is wrong, and the reason names which.
@@ -330,7 +332,7 @@ The orchestrator plays `deliverable-review`'s main agent for its Steps 1–3: th
 Using the state file only:
 
 - **Finish** (Phase 5) after the fix step of a full round with no Medium or High to fix (rejected and handed-off ones do not count; The Loop).
-- **Stop at the round cap.** Once the fix step of the round that reaches the cap is recorded, run Phase 5 as a stopped run. Do not pause, and do not ask whether to run more rounds.
+- **Stop at the round cap.** Once the result of the round that reaches the cap is recorded (Phase 3, step 3), run Phase 5 as a stopped run. Do not pause, and do not ask whether to run more rounds.
 - **Pause and report** when a Blocking Open Question arises, when a passage that went back and forth cannot be settled from the sources, or when a finding needs access the run lacks.
 - **At every pause,** set **Next action** to what the run waits for (`answer {question}`, `grant {access}`), never to the next round.
 - **If the user says to stop** at any pause, run Phase 5 as a stopped run.
@@ -425,16 +427,16 @@ State file:   (none, fresh run)
 
 - **Round 1, full:** 2 High (a refund rule that contradicts the handoff's ruling; no criterion for returns of bundled items), 6 Medium, 11 Low. The writer fixes them; the sweep finds the refund rule repeated in the Summary, an assumption and two mockup screens' text, and updates all four. It queries one order to confirm how bundles are stored, and records the record and query under Facts. One Low is rejected: the reviewer read a mockup's sample date as stale, but it matches the order it was drawn from.
 - **Round 2, full:** no High, 4 Medium, 4 Low. One Medium is a seam the neighbouring exchanges PRD must state the same way; the writer fixes this PRD's side and sends the wording to the session writing that PRD, which agrees it, and the agreed wording goes under Hand-offs. All fixed. Next is a delta round.
-- **Round 3, delta:** the reviewer reads the diff of round 2's fixes and everything sharing their terms. 1 Medium: a sentence added for the label screen contradicts the exchange criterion. 2 Lows. The reviewer rendered only the three screens round 2's fixes affected. Fixed.
+- **Round 3, delta:** the reviewer reads the diff of round 2's fixes and everything sharing their terms. 1 Medium: a sentence added for the label screen contradicts the exchange criterion. The reviewer rendered only the three screens round 2's fixes affected. Fixed.
 
 *The session ends here on a usage limit, during round 4's review.*
 
-- **Round 4, delta, resumed:** a new session reads the state file; **Next action** says "run round 4, delta". The review runs again, which is the whole cost of the interruption. No Medium or High; 2 Lows fixed. Next is a full round.
+- **Round 4, delta, resumed:** a new session reads the state file; **Next action** says "run round 4, delta". The review runs again, which is the whole cost of the interruption. No Medium or High, so no writer runs. Next is a full round.
 - **Round 5, full:** 1 Medium, an unstated case on a normal path (a partial refund when part of an order has shipped), and 1 Low. Fixed. Back to delta rounds.
 - **Round 6, delta:** 1 Medium, again in refunds: the new partial-refund sentence leaves store credit unstated. The source material does not say whether store credit is refunded, so the fix is assumption RULE-010 at the best-supported answer. Refunds have now produced a Medium in two rounds running, so the next reviewer walks the refund cases.
-- **Round 7, delta:** the case walk covers 18 refund cases and finds every one settled. 1 Low, fixed.
+- **Round 7, delta:** the case walk covers 18 refund cases and finds every one settled. No Medium or High.
 - **Round 8, full:** the research pass first finds the stakeholders' answer on store credit in a meeting about another topic, so RULE-010 leaves the body as `Answered`. Then 3 Lows. Fixed. The run ends.
 
 ### Completion
 
-The report: 8 rounds (4 full, 4 delta); fixed High 2 · Medium 13 · Low 23, and 1 Low rejected; 3 screens redrawn; assumption RULE-010 added; one hand-off to the session writing the neighbouring exchanges PRD, about how both state the exchange seam. State file deleted; the PRD's files committed. The user reads the PRD before the design starts.
+The report: 8 rounds (4 full, 4 delta); fixed High 2 · Medium 13 · Low 18, and 1 Low rejected; 3 screens redrawn; assumption RULE-010 added; one hand-off to the session writing the neighbouring exchanges PRD, about how both state the exchange seam. State file deleted; the PRD's files committed. The user reads the PRD before the design starts.

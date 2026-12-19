@@ -27,7 +27,7 @@ A PRD with 34 criteria, an assumptions document, 20 mockup states and lines in a
 - **A round cap of 12, which reports.** It is a safety net for a loop that does not converge. Reaching it pauses the run and lists what is open; it never ends the run silently.
 - **Rejected findings never drive the loop.** A writer that rejects a Medium with a reason would otherwise force rounds until the cap. The reason travels to every later reviewer, who can challenge it with evidence, and the completion report lists rejected Mediums and Highs for the user.
 - **No conflict check in this skill.** `autonomous-design-refinement` runs it once the design exists, against the PRD as refined; run on a draft, it would chase criteria the review rounds are still changing.
-- **Lows are fixed every round but never drive the loop.** They are cheap to fix, and a stopping rule that waited for zero Lows would not stop.
+- **Lows are fixed every round but never drive the loop.** They are cheap to fix, and a stopping rule that waited for zero Lows would not stop. Revised 2026-12-18: delta rounds no longer report or fix Lows; see the revision note in `prd-refinement-round-cap-ends-the-run-decision-2026-12-09.md`.
 
 **Severity**
 
