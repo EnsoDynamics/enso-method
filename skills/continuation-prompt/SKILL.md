@@ -188,6 +188,7 @@ Order matters. Tools that auto-title a session summarize the first prompt, and A
    ```
 
    Full titles, never abbreviations: the name line is abbreviated because a tab strip is twenty characters wide; this block is where the words go.
+   **A phase's tier.** When the next chat builds a phase whose doc has a `**Model tier:**` line, copy that line as it stands onto its own line under the lineage block. It is the one fact the prompt repeats from a doc, because the person or tool starting the chat needs it before the chat exists, to choose the model (`phase-split`, "Model Tier").
 3. **Skill and goal.** The skill to invoke by name (the name line's activity token must agree with this skill per Step 2 rule 3), then the goal in one or two sentences. State the unit of work exactly as the governing doc names it; the block above carries the titles, so this line is the *what*, not the *for whom*.
 4. **Where to work.** Repos and the branch, with "stay here" made explicit. A commit or push restriction the user gave for this work ("don't push until I say so") is carried in their words, so the next chat's default doesn't override it (`pre-commit-validation`, "Who Commits"). If the work is on the shared branch directly, say so. A worktree a chat created for parallel isolation is never handed on: it removes its own at wrap-up, and the next chat creates its own. A worktree the user established for the work is named like any other checkout. Name any checkout to avoid and why. This is the machine-truth bin from Step 1.
    **Name the working directory by its full path written from the home directory, and say what kind of checkout it is**: the shared checkout (the directory the user opens in the editor, e.g. `~/devel/<org>/<repo>`), a worktree, or a private clone. Write `~`, never the expanded home directory: the next chat may run on another machine with the same layout under a different user name. "Work on develop in <repo>" names a branch, not a directory, and the reader must never have to infer which copy of the repo is meant. If this session worked somewhere else (a private clone it made because the shared checkout could not fast-forward, a worktree it created), that choice does not carry forward on its own. The prompt names the directory the next session should use and, where it differs from the shared checkout, how the work gets back to it.
@@ -224,6 +225,7 @@ ph3a2 orderN impl
 In service of: Order Notifications (PRD)
   Phase 3a2 — Quiet-hours scheduling for SMS notifications
   This chat: implements it.
+**Model tier:** standard
 
 Use implement-from-requirements. Order Notifications phase 3a2: hold SMS
 notifications that fall inside a customer's quiet hours and send them when the
@@ -253,7 +255,7 @@ Valid once the commit proposed above lands (it carries the plan-doc sections thi
 prompt points at).
 ````
 
-In that example the lineage block is the only place the PRD and phase appear by full title; the directory, branch, and Node-version lines are machine truth (prompt only); every other line is a pointer or a goal. The predecessor's findings and the proof standard live in the phase doc's named sections, which is where Step 1 put them.
+In that example the lineage block is the only place the PRD and phase appear by full title, and the tier line under it is copied from the phase doc; the directory, branch, and Node-version lines are machine truth (prompt only); every other line is a pointer or a goal. The predecessor's findings and the proof standard live in the phase doc's named sections, which is where Step 1 put them.
 
 The name line does double duty: the hook turns it into the session title, and it tells a reader who scrolls to the top what the chat is even if a tool later regenerates its own title. To rename a running session, send a message whose first line is `Chat: <new name>`; the bare form applies only to a session's first prompt, so an ordinary short reply never renames anything. In Claude Code, treat the hook as installed when `~/.claude/settings.json` mentions `session-title-from-chat-line`; check with a grep rather than asking.
 
@@ -298,6 +300,7 @@ So: **the doc edits from Step 1 go into the commit this session is already makin
 - End the name with the fixed activity token, `impl` included
 - Point at doc sections by path and heading; cite dates for closed work, and commit hashes only once pushed
 - Name the working directory by its `~`-relative full path and its checkout kind (shared checkout, worktree, private clone); never carry this session's improvised location forward unstated
+- Copy a phase's `**Model tier:**` line under the lineage block when the next chat builds that phase
 - Default to the shared checkout, or a split PRD's own worktree for its phases and audits; write `Parallel: yes`, a worktree and an owned area only on a stated or detected parallel signal
 - End with the single first action
 - Label the prompt with what must land before it is valid, or say it is valid immediately when nothing does

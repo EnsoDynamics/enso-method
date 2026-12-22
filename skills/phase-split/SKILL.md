@@ -384,6 +384,8 @@ What happens after the documents are written depends on who invoked this skill. 
 
 Every leaf carries a `**Model tier:**` line saying how capable a model its build needs: `demanding`, `standard` or `mechanical`. It is a recommendation to whoever starts the phase's session, a person or a tool that runs phases, and they map each tier to the models they have. The line never names a model, a vendor or an effort setting.
 
+*Operator note:* a skill cannot set the session's model or effort. Whoever starts a phase's session passes the model for its tier explicitly every time: a session started with no model given takes the model of the chat or tool that started it, so a standard phase can run on the most expensive model. Start a build at high effort. When the tool that starts the session may ignore the effort it is given, check the effort the new session runs at: a change made after it starts takes effect only from its next turn, after the first turn has read the plan and sized the work.
+
 Judge the tier once the cut is final, one phase at a time, in this order: demanding, then mechanical, otherwise standard. The tier never changes the cut: never split or merge phases to get one.
 
 ### Demanding
